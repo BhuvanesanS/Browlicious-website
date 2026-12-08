@@ -156,6 +156,141 @@ export function LuxuryClickFeedback() {
 }
 
 /**
+ * FullscreenHeroBackdrop
+ * Full-screen (100vw x 100svh) edge-to-edge changing images & HD looping video showcase
+ * with smooth crossfades, slow Ken Burns motion, and interactive bottom cinema controls.
+ */
+export function FullscreenHeroBackdrop({
+  slides,
+  activeIndex,
+  paused,
+  onSelect,
+  onTogglePause,
+  lang,
+  children,
+}) {
+  const videoRefs = useRef({});
+  const total = slides.length;
+  const activeSlide = slides[activeIndex] || slides[0];
+
+  useEffect(() => {
+    slides.forEach((slide, i) => {
+      const vid = videoRefs.current[slide.id];
+      if (!vid) return;
+      vid.muted = true;
+      vid.defaultMuted = true;
+      if (i === activeIndex && !paused) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    });
+  }, [activeIndex, paused, slides]);
+
+  return (
+    <section className="ed-hero-fullscreen" aria-label="Browlicious Showcase">
+      {/* Edge-to-edge full-screen changing images & HD video layer */}
+      <div className="hero-fs-media-layer">
+        {slides.map((slide, i) => {
+          const isActive = i === activeIndex;
+          return (
+            <div
+              key={slide.id}
+              className={`hero-fs-slide ${isActive ? "is-active" : ""}`}
+              aria-hidden={!isActive}
+            >
+              {slide.type === "video" ? (
+                <video
+                  ref={(el) => {
+                    videoRefs.current[slide.id] = el;
+                  }}
+                  src={slide.videoSrc}
+                  poster={slide.poster}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  aria-label="Browlicious Studio HD Film"
+                >
+                  <source src={slide.videoSrc} type="video/mp4" />
+                </video>
+              ) : (
+                <img
+                  src={slide.image}
+                  alt={slide.title || ""}
+                  style={{ objectPosition: slide.objectPosition || "center center" }}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Logo-tinted luxury directional scrim for crisp white typography */}
+      <div className="hero-fs-scrim" aria-hidden="true" />
+
+      {/* Main Hero Copy, CTAs & Stats */}
+      <div className="ed-shell hero-fs-inner">{children}</div>
+
+      {/* Interactive Bottom Cinema Slide Switcher (Images + HD Video) */}
+      <div className="hero-fs-controls-wrap">
+        <div className="ed-shell hero-fs-controls-bar">
+          <div className="hero-fs-now-playing">
+            <button
+              type="button"
+              className="hero-fs-play-btn"
+              onClick={onTogglePause}
+              aria-label={paused ? "Resume hero showcase" : "Pause hero showcase"}
+            >
+              {paused ? <Play size={13} /> : <Pause size={13} />}
+            </button>
+            <div className="hero-fs-now-text">
+              <span className="hero-fs-counter">
+                {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                {activeSlide?.type === "video" ? " · HD FILM" : ""}
+              </span>
+              <strong>
+                {lang === "ta" && activeSlide?.titleTa
+                  ? activeSlide.titleTa
+                  : activeSlide?.title}
+              </strong>
+            </div>
+          </div>
+
+          <div
+            className="hero-fs-slide-tabs"
+            role="tablist"
+            aria-label="Full-screen hero slides"
+          >
+            {slides.map((slide, i) => (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={i === activeIndex}
+                className={`hero-fs-tab ${i === activeIndex ? "is-active" : ""} ${
+                  paused ? "is-paused" : ""
+                }`}
+                onClick={() => onSelect(i)}
+              >
+                <span className="hero-fs-tab-label">
+                  {String(i + 1).padStart(2, "0")}{" "}
+                  {lang === "ta" && slide.labelTa ? slide.labelTa : slide.label}
+                </span>
+                <span className="hero-fs-tab-track">
+                  <span className="hero-fs-tab-fill" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
  * HeroMediaShowcase
  * Auto-crossfading luxury visual reel ("images that change") with slow Ken Burns motion,
  * clickable slide progress timeline, and pause/play toggle.

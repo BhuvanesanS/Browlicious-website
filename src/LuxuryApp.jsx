@@ -40,7 +40,7 @@ import {
 import { BeautySilkScene } from "./components/BeautySilkScene";
 import {
   BeforeAfterCompare,
-  HeroMediaShowcase,
+  FullscreenHeroBackdrop,
   LuxuryClickFeedback,
   PolaroidDeck,
   ReserveOrbitBadge,
@@ -422,18 +422,18 @@ export function LuxuryApp() {
               <Menu size={18} strokeWidth={1.9} />
             </button>
 
-            {/* Official Browlicious Logo + Royal Dark-Pink Wordmark (Centered on Mobile!) */}
+            {/* Official Browlicious Horizontal Logo in Crisp White Jewel Pill on Logo-Pink Header */}
             <button
               type="button"
               className="ed-brand-btn"
               onClick={() => navigate("/")}
+              aria-label="Browlicious Permanent Makeup Home"
             >
-              <span className="ed-brand-crest">
-                <img src={ASSETS.pmuClinicLogo} alt="Browlicious PMU Clinic Logo" />
-              </span>
-              <span className="ed-brand-text">
-                <span className="ed-brand-name">Browlicious</span>
-                <span className="ed-brand-sub">— Permanent Makeup —</span>
+              <span className="ed-brand-logo-pill">
+                <img
+                  src={ASSETS.refBrowliciousLogoImg}
+                  alt="Browlicious Permanent Makeup Logo"
+                />
               </span>
             </button>
 
@@ -503,15 +503,19 @@ export function LuxuryApp() {
                 <ArrowUpRight size={14} strokeWidth={2.2} />
               </button>
 
-              {/* Mobile Symmetric Right: Circular Calendar Book Button */}
+              {/* Mobile Symmetric Right: Crisp Pearl-White Calendar Book Button on Logo-Pink Header */}
               <button
                 type="button"
                 className="ed-icon-circle-btn ed-mobile-book-icon"
                 onClick={() => openBookingFor("Free Consultation")}
                 aria-label="Book Appointment"
-                style={{ background: "var(--accent)", borderColor: "var(--accent)", color: "#fff" }}
+                style={{
+                  background: "#ffffff",
+                  borderColor: "#ffffff",
+                  color: "#9e0d48",
+                }}
               >
-                <CalendarPlus size={17} strokeWidth={1.9} />
+                <CalendarPlus size={17} strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -1314,6 +1318,8 @@ function HomePage({
 }) {
   const [selectedServiceFilter, setSelectedServiceFilter] = useState("Signature");
   const [selectedBrowTab, setSelectedBrowTab] = useState("microblading");
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [filmPlaying, setFilmPlaying] = useState(true);
   const filmRef = useRef(null);
 
@@ -1331,54 +1337,64 @@ function HomePage({
 
   const heroSlides = [
     {
-      id: "boutique-signage",
-      image: ASSETS.editorialShopPortraitImg,
-      alt: "Browlicious Permanent Makeup luxury boutique interior in Anna Nagar, Chennai",
-      label: "Flagship Boutique",
-      labelTa: "பிரத்யேக கிளினிக்",
-      title: "Browlicious Permanent Makeup",
-      titleTa: "பிரௌலிசியஸ் பர்மனென்ட் மேக்கப்",
-      sub: "Private sunlit PMU sanctuary in Anna Nagar East, Chennai",
-      subTa: "சென்னை அண்ணா நகர் கிழக்கு · பிரத்யேக மருத்துவ PMU கிளினிக்",
-      ctaService: "Free Consultation",
+      id: "ref-reception",
+      type: "image",
+      image: ASSETS.refReceptionHeroImg,
+      objectPosition: "64% center",
+      label: "Reception",
+      labelTa: "வரவேற்பறை",
+      title: "Browlicious Flagship Boutique · Chennai",
+      titleTa: "பிரௌலிசியஸ் பர்மனென்ட் மேக்கப் கிளினிக்",
     },
     {
-      id: "signature-artistry",
-      image: ASSETS.editorialHeroImg,
-      alt: "Natural hair-stroke microblading and soft rose lip blush artistry",
-      label: "Signature Artistry",
-      labelTa: "முதன்மை கலைநுட்பம்",
-      title: "Natural Brows & Rose Lip Blush",
-      titleTa: "இயற்கை புருவம் & ரோஸ் லிப் பிளஷ்",
-      sub: "Golden-ratio custom mapping · Healed softness that lasts years",
-      subTa: "கோல்டன் ரேஷியோ அளவீடு · நீண்டகால இயற்கை அழகு",
-      ctaService: "Microblading",
+      id: "hero-hd-film",
+      type: "video",
+      videoSrc: "/browlicious-reel.mp4",
+      poster: "/browlicious-reel-poster.jpg",
+      label: "Studio Film",
+      labelTa: "கிளினிக் வீடியோ",
+      title: "Inside Browlicious · Live HD Cinema Tour",
+      titleTa: "பிரௌலிசியஸ் கிளினிக் · நேரடி HD காட்சி",
     },
     {
-      id: "studio-products",
-      image: ASSETS.editorialProductsImg,
-      alt: "EU-certified PMU pigments, golden brow calipers and sterile studio products",
-      label: "Clinical Products",
-      labelTa: "மருத்துவப் பொருட்கள்",
-      title: "EU-Certified Pigments & Gold Calipers",
-      titleTa: "EU சான்றளிக்கப்பட்ட நிறமிகள் & கருவிகள்",
-      sub: "Single-use sealed cartridges & hypoallergenic medical pigments",
-      subTa: "ஒருமுறை பயன்படுத்தும் ஊசிகள் & பாதுகாப்பான நிறமிகள்",
-      ctaService: "Free Consultation",
+      id: "ref-clinic-products",
+      type: "image",
+      image: ASSETS.refClinicInteriorImg,
+      objectPosition: "center center",
+      label: "Clinic & Products",
+      labelTa: "கிளினிக் & பொருட்கள்",
+      title: "Private Treatment Suite & EU Pigments",
+      titleTa: "தனிப்பட்ட சிகிச்சை அறை & EU நிறமிகள்",
     },
     {
-      id: "academy-mastery",
-      image: ASSETS.editorialAcademyImg,
-      alt: "Browlicious PMU Academy hands-on training in Chennai",
-      label: "PMU Academy",
-      labelTa: "PMU அகாடமி",
-      title: "Accredited Live-Model Mastery",
-      titleTa: "நேரடி பயிற்சி & சான்றிதழ்",
-      sub: "500+ certified PMU artists mentored directly by Master Durga",
-      subTa: "500+ கலைஞர்கள் · நிறுவனர் துர்காவின் நேரடி வழிகாட்டல்",
-      ctaService: "Academy Discovery Call",
+      id: "ref-microblading",
+      type: "image",
+      image: ASSETS.refMicrobladingHeroImg,
+      objectPosition: "58% 30%",
+      label: "Microblading",
+      labelTa: "மைக்ரோபிளேடிங்",
+      title: "Precision Hair-Stroke Brow Artistry",
+      titleTa: "இயற்கை முடி-இழை புருவ கலைநுட்பம்",
+    },
+    {
+      id: "ref-specialist",
+      type: "image",
+      image: ASSETS.refTreatmentBannerImg,
+      objectPosition: "62% 28%",
+      label: "Specialist",
+      labelTa: "நிபுணர் சிகிச்சை",
+      title: "100% Dedicated Permanent Makeup Specialists",
+      titleTa: "100% பிரத்யேக பர்மனென்ட் மேக்கப் நிபுணர்கள்",
     },
   ];
+
+  useEffect(() => {
+    if (heroPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % heroSlides.length);
+    }, 5600);
+    return () => window.clearInterval(timer);
+  }, [heroPaused, heroSlides.length]);
 
   const allServices = Object.values(INDIVIDUAL_SERVICES);
   const signatureSlugs = [
@@ -1417,7 +1433,7 @@ function HomePage({
       bestSkin: lang === "ta" ? "சாதாரண முதல் உலர் சருமம்" : "Normal to Dry Skin",
       longevity: lang === "ta" ? "12 முதல் 18 மாதங்கள்" : "12 to 18 Months",
       slug: "microblading",
-      image: ASSETS.editorialBrowsImg,
+      image: ASSETS.refMicrobladingCardImg,
     },
     "ombre-brows": {
       name: "Ombre (Powder) Brows",
@@ -1438,7 +1454,7 @@ function HomePage({
       bestSkin: lang === "ta" ? "எண்ணெய் அல்லது கலவை சருமம்" : "Oily to Combination Skin",
       longevity: lang === "ta" ? "18 முதல் 36 மாதங்கள்" : "18 to 36 Months",
       slug: "ombre-brows",
-      image: ASSETS.aboutImg,
+      image: ASSETS.refOmbreCardImg,
     },
     "combination-brows": {
       name: "Combination Brows",
@@ -1459,7 +1475,7 @@ function HomePage({
       bestSkin: lang === "ta" ? "அனைத்து தோல் வகைகளும்" : "Most Skin Types",
       longevity: lang === "ta" ? "18 முதல் 24 மாதங்கள்" : "18 to 24 Months",
       slug: "combination-brows",
-      image: ASSETS.editorialHeroImg,
+      image: ASSETS.refMicrobladingHeroImg,
     },
   };
 
@@ -1511,60 +1527,61 @@ function HomePage({
   return (
     <>
       {/* ====================================================================
-          SECTION 1: AIRY COUTURE SILK HERO + AUTO-CHANGING STUDIO REEL
+          SECTION 1: FULL-SCREEN (100VW x 100SVH) CHANGING IMAGES & HD VIDEO HERO
           ==================================================================== */}
-      <section className="ed-hero-stage">
-        <BeautySilkScene theme={theme === "dark" ? "velvet" : "ivory"} />
+      <FullscreenHeroBackdrop
+        slides={heroSlides}
+        activeIndex={heroSlideIdx}
+        paused={heroPaused}
+        onSelect={(idx) => setHeroSlideIdx(idx)}
+        onTogglePause={() => setHeroPaused((p) => !p)}
+        lang={lang}
+      >
+        <div className="hero-fs-copy">
+          <div className="ed-hero-badge">{t.hero.tag}</div>
 
-        <div className="ed-shell ed-hero-grid">
-          <div>
-            <div className="ed-hero-badge">{t.hero.tag}</div>
+          <h1 className="ed-hero-h1">
+            {t.hero.headlineStart}
+            <em>{t.hero.headlineEm}</em>
+          </h1>
 
-            <h1 className="ed-hero-h1">
-              {t.hero.headlineStart}
-              <em>{t.hero.headlineEm}</em>
-            </h1>
+          <p className="ed-hero-sub">{t.hero.subheadline}</p>
 
-            <p className="ed-hero-sub">{t.hero.subheadline}</p>
-
-            <div className="ed-hero-ctas">
-              <button
-                type="button"
-                className="ed-btn-rose"
-                onClick={() => onBook("Free Consultation")}
-              >
-                {t.hero.btnConsultation}
-                <ArrowUpRight size={15} />
-              </button>
-              <button
-                type="button"
-                className="ed-btn-outline-plum"
-                onClick={() => navigate("/services")}
-              >
-                {t.hero.btnTreatments}
-                <ArrowRight size={15} />
-              </button>
-            </div>
-
-            <div className="ed-hero-stats-inline">
-              <div className="ed-hero-stat">
-                <strong>5,000+</strong>
-                <span>{lang === "ta" ? "வாடிக்கையாளர்கள்" : "Happy Clients"}</span>
-              </div>
-              <div className="ed-hero-stat">
-                <strong>100%</strong>
-                <span>{lang === "ta" ? "ஸ்டெரைல் பாதுகாப்பு" : "PMU Specialization"}</span>
-              </div>
-              <div className="ed-hero-stat">
-                <strong>500+</strong>
-                <span>{lang === "ta" ? "பயிற்சி கலைஞர்கள்" : "Artists Certified"}</span>
-              </div>
-            </div>
+          <div className="ed-hero-ctas">
+            <button
+              type="button"
+              className="ed-btn-rose"
+              onClick={() => onBook("Free Consultation")}
+            >
+              {t.hero.btnConsultation}
+              <ArrowUpRight size={15} />
+            </button>
+            <button
+              type="button"
+              className="ed-btn-glass"
+              onClick={() => navigate("/services")}
+            >
+              {t.hero.btnTreatments}
+              <ArrowRight size={15} />
+            </button>
           </div>
 
-          <HeroMediaShowcase slides={heroSlides} onBook={onBook} lang={lang} />
+          <div className="ed-hero-stats-inline">
+            <div className="ed-hero-stat">
+              <strong>5,000+</strong>
+              <span>{lang === "ta" ? "வாடிக்கையாளர்கள்" : "Happy Clients"}</span>
+            </div>
+            <div className="ed-hero-stat">
+              <strong>100%</strong>
+              <span>{lang === "ta" ? "ஸ்டெரைல் பாதுகாப்பு" : "PMU Specialization"}</span>
+            </div>
+            <div className="ed-hero-stat">
+              <strong>500+</strong>
+              <span>{lang === "ta" ? "பயிற்சி கலைஞர்கள்" : "Artists Certified"}</span>
+            </div>
+          </div>
         </div>
-      </section>
+      </FullscreenHeroBackdrop>
 
       {/* ====================================================================
           SECTION 2: INSIDE OUR BOUTIQUE — HD BRAND FILM & STUDIO PRODUCTS
@@ -1649,8 +1666,8 @@ function HomePage({
             <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
               <div className="ed-boutique-card-media">
                 <img
-                  src={ASSETS.editorialShopBrandImg}
-                  alt="Browlicious Permanent Makeup sunlit flagship boutique interior in Anna Nagar, Chennai"
+                  src={ASSETS.refReceptionHeroImg}
+                  alt="Browlicious Permanent Makeup luxury reception lounge in Chennai"
                   loading="lazy"
                 />
               </div>
@@ -1665,8 +1682,8 @@ function HomePage({
                 </h3>
                 <p>
                   {lang === "ta"
-                    ? "இயற்கை வெளிச்சம் நிறைந்த ஆலோசனை அறை மற்றும் சுத்தமான தனிப்பட்ட சிகிச்சை படுக்கையுடன், அவசரமில்லாத முழுமையான கவனம்."
-                    : "A sunlit limestone reception, private velvet consultation lounge, and hospital-grade treatment suite where every appointment is strictly one-to-one."}
+                    ? "இயற்கை வெளிச்சம் நிறைந்த வரவேற்பறை மற்றும் சுத்தமான தனிப்பட்ட சிகிச்சை அறையுடன், அவசரமில்லாத முழுமையான கவனம்."
+                    : "A fluted-marble reception lounge, private blush velvet seating, and backlit product walls where every appointment is strictly one-to-one."}
                 </p>
               </div>
             </Tilt3DCard>
@@ -1674,8 +1691,8 @@ function HomePage({
             <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
               <div className="ed-boutique-card-media">
                 <img
-                  src={ASSETS.editorialProductsImg}
-                  alt="EU-certified PMU pigments, golden ratio brow calipers, and clinical beauty trays at Browlicious"
+                  src={ASSETS.refClinicInteriorImg}
+                  alt="Browlicious private treatment suite with gold PMU instruments, pigments, and neutralizing serums"
                   loading="lazy"
                 />
               </div>
@@ -1691,7 +1708,7 @@ function HomePage({
                 <p>
                   {lang === "ta"
                     ? "நீலமாகவோ அல்லது சிவப்பாகவோ மாறாத ஹைபோஅலர்ஜெனிக் நிறமிகள், தங்க-விகித காலிப்பர்கள் மற்றும் மருத்துவ தர பராமரிப்பு சீரம்கள்."
-                    : "Color-stable, heavy-metal-free EU pigments, golden-ratio brow calipers, medical-grade soothing balms, and sterile trays calibrated for Indian skin undertones."}
+                    : "Color-stable, heavy-metal-free EU pigments, golden-ratio brow calipers, neutralizing serums, and sterile trays calibrated for Indian skin undertones."}
                 </p>
               </div>
             </Tilt3DCard>
@@ -1787,15 +1804,15 @@ function HomePage({
             <div className="ed-layered-collage">
               <div className="ed-collage-back ed-curtain">
                 <img
-                  src={ASSETS.editorialSanctuaryImg}
-                  alt="Browlicious Luxury PMU Sanctuary Aesthetic"
+                  src={ASSETS.refAboutArtistImg}
+                  alt="Browlicious Master PMU Specialist Mapping Eyebrows in Luxury Clinic"
                   loading="lazy"
                 />
               </div>
               <div className="ed-collage-front">
                 <img
-                  src={ASSETS.editorialBrowsImg}
-                  alt="Hyper-realistic natural nano hair-stroke brows"
+                  src={ASSETS.refMicrobladingHeroImg}
+                  alt="Precision hair-stroke microblading artistry at Browlicious"
                   loading="lazy"
                 />
               </div>
@@ -2071,7 +2088,7 @@ function HomePage({
           ==================================================================== */}
       <section className="ed-promo-banner">
         <img
-          src={ASSETS.editorialSanctuaryImg}
+          src={ASSETS.refPromoBannerImg}
           alt=""
           aria-hidden="true"
           className="ed-promo-bg-img ed-parallax-img"
@@ -2401,12 +2418,12 @@ function AboutPage({ navigate, onBook, t, lang }) {
           alt: "Master Durga - Founder of Browlicious Chennai",
         }}
         topImage={{
-          src: ASSETS.editorialShopBrandImg,
-          alt: "Browlicious Permanent Makeup Anna Nagar Boutique",
+          src: ASSETS.refReceptionHeroImg,
+          alt: "Browlicious Permanent Makeup Flagship Reception",
         }}
         bottomImage={{
-          src: ASSETS.editorialProductsImg,
-          alt: "EU-certified pigments and golden calipers at Browlicious",
+          src: ASSETS.refClinicInteriorImg,
+          alt: "Browlicious private treatment suite and EU pigments",
         }}
       />
 
@@ -2600,15 +2617,15 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
           </button>
         }
         mainImage={{
-          src: ASSETS.editorialHeroImg,
-          alt: "Natural microbladed brows and soft rose lip blush at Browlicious",
+          src: ASSETS.refMicrobladingHeroImg,
+          alt: "Precision microblading brow artistry at Browlicious",
         }}
         topImage={{
-          src: ASSETS.editorialProductsImg,
-          alt: "EU pigments, golden calipers and sterile studio products",
+          src: ASSETS.refClinicInteriorImg,
+          alt: "Browlicious private treatment suite with gold PMU instruments and pigments",
         }}
         bottomImage={{
-          src: ASSETS.editorialLipsImg,
+          src: ASSETS.refLipBlushingImg,
           alt: "Soft rose lip blush permanent makeup artistry",
         }}
       />
@@ -2725,7 +2742,7 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
             <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
               <div className="ed-boutique-card-media">
                 <img
-                  src={ASSETS.editorialShopBrandImg}
+                  src={ASSETS.refReceptionHeroImg}
                   alt="Browlicious Permanent Makeup treatment boutique in Anna Nagar"
                   loading="lazy"
                 />
@@ -2750,8 +2767,8 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
             <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
               <div className="ed-boutique-card-media">
                 <img
-                  src={ASSETS.editorialProductsImg}
-                  alt="Medical-grade pigments, golden ratio calipers and single-use tools"
+                  src={ASSETS.refClinicInteriorImg}
+                  alt="Medical-grade pigments, golden ratio instruments and single-use tools"
                   loading="lazy"
                 />
               </div>
@@ -2823,11 +2840,11 @@ function IndividualServicePage({ service, navigate, onBook, t, lang }) {
         }
         mainImage={{ src: service.image, alt: service.name }}
         topImage={{
-          src: ASSETS.editorialShopBrandImg,
+          src: ASSETS.refReceptionHeroImg,
           alt: "Browlicious Permanent Makeup Clinic Anna Nagar",
         }}
         bottomImage={{
-          src: ASSETS.editorialProductsImg,
+          src: ASSETS.refClinicInteriorImg,
           alt: "Sterile clinical PMU instruments and EU pigments",
         }}
       />
@@ -2995,16 +3012,16 @@ function JourneyAftercarePage({ navigate, onBook, t, lang }) {
           </button>
         }
         mainImage={{
-          src: ASSETS.editorialBrowsImg,
-          alt: "Healed hair-stroke microbladed brows",
+          src: ASSETS.refAboutArtistImg,
+          alt: "Clinical PMU mapping and precision treatment process",
         }}
         topImage={{
-          src: ASSETS.editorialProductsImg,
-          alt: "Clinical PMU balm and mapping tools",
+          src: ASSETS.refClinicInteriorImg,
+          alt: "Clinical PMU serums, pigments and sterile instruments",
         }}
         bottomImage={{
-          src: ASSETS.editorialSanctuaryImg,
-          alt: "Browlicious private treatment room",
+          src: ASSETS.refReceptionHeroImg,
+          alt: "Browlicious flagship clinic reception",
         }}
       />
 
@@ -3180,16 +3197,16 @@ function AcademyPage({ navigate, onBook, t, lang }) {
           </button>
         }
         mainImage={{
-          src: ASSETS.editorialAcademyImg,
-          alt: "Master Durga mentoring students at Browlicious PMU Academy Chennai",
+          src: ASSETS.refTreatmentBannerImg,
+          alt: "Hands-on PMU artistry mentorship at Browlicious Academy Chennai",
         }}
         topImage={{
-          src: ASSETS.editorialProductsImg,
-          alt: "Golden ratio calipers, practice latex, and EU pigments starter kit",
+          src: ASSETS.refClinicInteriorImg,
+          alt: "Professional PMU pigment vials, golden tools, and sterile studio suite",
         }}
         bottomImage={{
-          src: ASSETS.editorialShopBrandImg,
-          alt: "Browlicious Permanent Makeup training clinic in Anna Nagar",
+          src: ASSETS.refReceptionHeroImg,
+          alt: "Browlicious Permanent Makeup flagship training clinic in Chennai",
         }}
       />
 
@@ -3228,7 +3245,7 @@ function AcademyPage({ navigate, onBook, t, lang }) {
             </div>
 
             <div className="ed-about-portrait ed-curtain" style={{ height: "430px" }}>
-              <img src={ASSETS.editorialAcademyImg} alt="Browlicious PMU Academy Chennai Training" />
+              <img src={ASSETS.refAboutArtistImg} alt="Browlicious PMU Academy Chennai Training" />
             </div>
           </div>
         </div>
@@ -3280,8 +3297,8 @@ function AcademyPage({ navigate, onBook, t, lang }) {
             <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
               <div className="ed-boutique-card-media">
                 <img
-                  src={ASSETS.editorialProductsImg}
-                  alt="Professional PMU student starter kit with golden calipers, latex skins, and EU pigments"
+                  src={ASSETS.refClinicInteriorImg}
+                  alt="Professional PMU student starter kit with golden instruments, serums, and EU pigments"
                   loading="lazy"
                 />
               </div>
@@ -3305,7 +3322,7 @@ function AcademyPage({ navigate, onBook, t, lang }) {
             <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
               <div className="ed-boutique-card-media">
                 <img
-                  src={ASSETS.editorialShopBrandImg}
+                  src={ASSETS.refReceptionHeroImg}
                   alt="Browlicious Permanent Makeup flagship training clinic in Anna Nagar"
                   loading="lazy"
                 />
@@ -3530,15 +3547,15 @@ function BlogPage({ navigate, onBook, t, lang }) {
             : ["Brow & Lip Guides", "PMU Career Insights", "12-Week Beauty Journal"]
         }
         mainImage={{
-          src: ASSETS.editorialHeroImg,
+          src: ASSETS.refMicrobladingHeroImg,
           alt: "Browlicious Beauty Editorial Journal",
         }}
         topImage={{
-          src: ASSETS.editorialAcademyImg,
+          src: ASSETS.refTreatmentBannerImg,
           alt: "Becoming a PMU artist in Chennai",
         }}
         bottomImage={{
-          src: ASSETS.editorialProductsImg,
+          src: ASSETS.refClinicInteriorImg,
           alt: "Pigment chemistry and aftercare products",
         }}
       />
@@ -3800,16 +3817,16 @@ function ContactPage({ navigate, t, lang }) {
           </a>
         }
         mainImage={{
-          src: ASSETS.editorialShopBrandImg,
+          src: ASSETS.refReceptionHeroImg,
           alt: "Browlicious Permanent Makeup Anna Nagar East Clinic",
         }}
         topImage={{
-          src: ASSETS.editorialSanctuaryImg,
-          alt: "Browlicious sunlit private suite",
+          src: ASSETS.refClinicInteriorImg,
+          alt: "Browlicious private treatment suite and pigments",
         }}
         bottomImage={{
-          src: ASSETS.editorialProductsImg,
-          alt: "Clinical PMU products and consultation desk",
+          src: ASSETS.refAboutArtistImg,
+          alt: "Clinical PMU consultation and treatment room",
         }}
       />
 
