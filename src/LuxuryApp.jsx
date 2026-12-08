@@ -32,7 +32,7 @@ import {
   INDIVIDUAL_SERVICES,
   TRANSFORMATION_STORIES,
 } from "./contentData";
-import { GoldenRatioScene } from "./components/GoldenRatioScene";
+import { BeautySilkScene } from "./components/BeautySilkScene";
 import {
   BeforeAfterCompare,
   CircularEmblem,
@@ -96,7 +96,7 @@ export function LuxuryApp() {
     try {
       localStorage.setItem("browlicious_lang", lang);
     } catch {
-      // Ignore storage quota / privacy mode issues
+      // Ignore storage errors
     }
     document.documentElement.lang = lang;
   }, [lang]);
@@ -127,22 +127,21 @@ export function LuxuryApp() {
         const timer = window.setTimeout(() => {
           setShowConsultPopup(true);
           sessionStorage.setItem("browlicious_consult_popup_seen", "true");
-        }, 12000);
+        }, 16000);
         return () => window.clearTimeout(timer);
       }
     } catch {
-      // Ignore sessionStorage restrictions
+      // Ignore storage restrictions
     }
     return undefined;
   }, []);
 
   const overlayActive = bookingOpen || showConsultPopup || mobileMenuOpen;
 
-  // Lenis inertial smooth scrolling + GSAP ScrollTrigger reveals
+  // Lenis inertial smooth scrolling + GSAP ScrollTrigger scroll choreography
   const lenisRef = useLenisScroll(overlayActive);
   useEditorialReveal(appRef, currentPath);
 
-  // Scroll back to top via Lenis on route changes
   useEffect(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
@@ -151,13 +150,12 @@ export function LuxuryApp() {
     }
   }, [currentPath, lenisRef]);
 
-  // Smart scroll-aware header (hides bronze announcement bar, collapses cleanly on scroll down)
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      setIsScrolled(y > 36);
-      if (y > 220 && y > lastY + 8 && !overlayActive) {
+      setIsScrolled(y > 24);
+      if (y > 260 && y > lastY + 10 && !overlayActive) {
         setHideHeader(true);
       } else if (y < lastY - 6 || y <= 140) {
         setHideHeader(false);
@@ -168,13 +166,9 @@ export function LuxuryApp() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [overlayActive]);
 
-  // Body scroll lock & Escape key handler for overlays
   useEffect(() => {
-    if (overlayActive) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (overlayActive) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
 
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -276,7 +270,6 @@ export function LuxuryApp() {
     },
   ];
 
-  // Route selection
   let PageContent = null;
   if (currentPath === "/" || currentPath === "") {
     PageContent = (
@@ -377,43 +370,13 @@ export function LuxuryApp() {
       <ScrollProgressLine />
 
       {/* ====================================================================
-          PHIACADEMY-INSPIRED BRONZE ANNOUNCEMENT BAR + FIXED EDITORIAL HEADER
+          UNIFIED PEARL-SILK GLASS NAVIGATION BAR (SIMPLE & EFFORTLESS)
           ==================================================================== */}
       <div
         className={`ed-header-shell ${isScrolled ? "is-scrolled" : ""} ${
           hideHeader ? "is-hidden-nav" : ""
         }`}
       >
-        <aside className="ed-topbar" aria-label="Clinic Announcement">
-          <div className="ed-shell ed-topbar-inner">
-            <div className="ed-topbar-left">
-              <span>{t.topbar.location}</span>
-              <span className="ed-topbar-dot"> • </span>
-              <span className="ed-topbar-long">{t.topbar.announcement}</span>
-              <span className="ed-topbar-short">
-                {lang === "ta" ? "5,000+ வாடிக்கையாளர்கள்" : "5,000+ Happy Clients"}
-              </span>
-            </div>
-            <div className="ed-topbar-right">
-              <a href={`tel:${CLINIC_INFO.phoneCall}`} className="ed-topbar-link">
-                <Phone size={12} strokeWidth={2} />
-                {CLINIC_INFO.phone}
-              </a>
-              <a
-                href={`${CLINIC_INFO.whatsappUrl}?text=${encodeURIComponent(
-                  "Hello Browlicious! I would like to book a consultation.",
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="ed-topbar-link"
-              >
-                <MessageCircle size={12} strokeWidth={2} />
-                {t.topbar.whatsApp}
-              </a>
-            </div>
-          </div>
-        </aside>
-
         <header className="ed-navbar">
           <div className="ed-shell ed-navbar-inner">
             <button
@@ -469,7 +432,7 @@ export function LuxuryApp() {
 
               <button
                 type="button"
-                className="ed-btn-gold ed-btn-sm"
+                className="ed-btn-rose ed-btn-sm"
                 onClick={() => openBookingFor("Free Consultation")}
               >
                 {lang === "ta" ? "முன்பதிவு" : "Book Consult"}
@@ -490,10 +453,15 @@ export function LuxuryApp() {
       </div>
 
       {/* ====================================================================
-          MOBILE FULLSCREEN EDITORIAL DRAWER
+          MOBILE FULLSCREEN BLUSH-PEARL DRAWER
           ==================================================================== */}
       {mobileMenuOpen && (
-        <div className="ed-mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div
+          className="ed-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <div>
             <div className="ed-drawer-top">
               <span className="ed-brand-name">Browlicious</span>
@@ -539,7 +507,7 @@ export function LuxuryApp() {
           <div style={{ display: "grid", gap: "12px" }}>
             <button
               type="button"
-              className="ed-btn-gold"
+              className="ed-btn-rose"
               style={{ width: "100%" }}
               onClick={() => {
                 setMobileMenuOpen(false);
@@ -550,14 +518,14 @@ export function LuxuryApp() {
               <ArrowUpRight size={15} />
             </button>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-              <a href={`tel:${CLINIC_INFO.phoneCall}`} className="ed-btn-glass">
+              <a href={`tel:${CLINIC_INFO.phoneCall}`} className="ed-btn-outline-plum ed-btn-sm">
                 <Phone size={14} /> {t.topbar.callNow}
               </a>
               <a
                 href={`${CLINIC_INFO.whatsappUrl}?text=${encodeURIComponent("Hello Browlicious!")}`}
                 target="_blank"
                 rel="noreferrer"
-                className="ed-btn-glass"
+                className="ed-btn-outline-plum ed-btn-sm"
               >
                 <MessageCircle size={14} /> {t.topbar.whatsApp}
               </a>
@@ -572,7 +540,7 @@ export function LuxuryApp() {
       <main id="main-content">{PageContent}</main>
 
       {/* ====================================================================
-          SOLID PURE BLACK EDITORIAL FOOTER (#000000)
+          DEEP VELVET PLUM FOOTER
           ==================================================================== */}
       <footer className="ed-footer">
         <div className="ed-shell">
@@ -696,7 +664,7 @@ export function LuxuryApp() {
               <p>
                 <b>{t.footer.phoneTitle}</b>
                 <br />
-                <a href={`tel:${CLINIC_INFO.phoneCall}`} style={{ color: "var(--bronze-light)" }}>
+                <a href={`tel:${CLINIC_INFO.phoneCall}`} style={{ color: "var(--rose-soft)" }}>
                   {CLINIC_INFO.phone}
                 </a>
               </p>
@@ -704,7 +672,7 @@ export function LuxuryApp() {
                 href={CLINIC_INFO.mapUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="ed-btn-gold ed-btn-sm"
+                className="ed-btn-rose ed-btn-sm"
                 style={{ marginTop: "6px" }}
               >
                 <MapPin size={13} />
@@ -741,7 +709,7 @@ export function LuxuryApp() {
       </footer>
 
       {/* ====================================================================
-          PERSISTENT FROSTED BOTTOM CONSULTATION BAR (PHIACADEMY SIGNATURE)
+          PERSISTENT PEARL-FROSTED BOTTOM CONSULTATION BAR
           ==================================================================== */}
       {!overlayActive && (
         <aside className="ed-sticky-dock" aria-label="Quick Consultation Bar">
@@ -758,14 +726,14 @@ export function LuxuryApp() {
             <div className="ed-dock-actions">
               <a
                 href={`tel:${CLINIC_INFO.phoneCall}`}
-                className="ed-btn-glass ed-btn-sm"
+                className="ed-btn-outline-plum ed-btn-sm"
               >
                 <Phone size={13} />
                 {lang === "ta" ? "அழைக்க" : "Call"}
               </a>
               <button
                 type="button"
-                className="ed-btn-gold ed-btn-sm"
+                className="ed-btn-rose ed-btn-sm"
                 onClick={() => openBookingFor("Free Consultation")}
               >
                 <span className="ed-dock-label-desktop">
@@ -782,7 +750,7 @@ export function LuxuryApp() {
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="ed-btn-glass ed-btn-sm"
+                className="ed-btn-outline-plum ed-btn-sm"
               >
                 <MessageCircle size={13} />
                 {lang === "ta" ? "வாட்ஸ்அப்" : "WhatsApp"}
@@ -809,7 +777,7 @@ export function LuxuryApp() {
           >
             <div className="ed-modal-header">
               <div>
-                <span className="ed-eyebrow ed-eyebrow-gold" style={{ marginBottom: "6px" }}>
+                <span className="ed-eyebrow" style={{ marginBottom: "6px" }}>
                   {t.bookingModal.eyebrow}
                 </span>
                 <h2 id="modal-booking-title" className="ed-modal-title">
@@ -845,8 +813,8 @@ export function LuxuryApp() {
                       width: "54px",
                       height: "54px",
                       borderRadius: "50%",
-                      background: "var(--obsidian)",
-                      color: "var(--bronze-light)",
+                      background: "var(--rose)",
+                      color: "#ffffff",
                       display: "grid",
                       placeItems: "center",
                       margin: "0 auto 16px",
@@ -879,7 +847,7 @@ export function LuxuryApp() {
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="ed-btn-gold"
+                    className="ed-btn-rose"
                   >
                     {t.bookingModal.btnOpenChat}
                   </a>
@@ -1009,12 +977,12 @@ export function LuxuryApp() {
                   >
                     <button
                       type="button"
-                      className="ed-btn-outline-dark ed-btn-sm"
+                      className="ed-btn-outline-plum ed-btn-sm"
                       onClick={() => setBookingOpen(false)}
                     >
                       {t.bookingModal.btnCancel}
                     </button>
-                    <button type="submit" className="ed-btn-gold ed-btn-sm">
+                    <button type="submit" className="ed-btn-rose ed-btn-sm">
                       {t.bookingModal.btnConfirm}
                     </button>
                   </div>
@@ -1026,7 +994,7 @@ export function LuxuryApp() {
       )}
 
       {/* ====================================================================
-          TIMED EDITORIAL CONSULTATION POPUP
+          TIMED CONSULTATION POPUP
           ==================================================================== */}
       {showConsultPopup && (
         <div
@@ -1038,7 +1006,7 @@ export function LuxuryApp() {
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="Private consultation invitation"
+            aria-label="Free consultation invitation"
           >
             <button
               type="button"
@@ -1048,7 +1016,7 @@ export function LuxuryApp() {
             >
               <X size={16} />
             </button>
-            <span className="ed-eyebrow ed-eyebrow-gold" style={{ justifyContent: "center" }}>
+            <span className="ed-eyebrow" style={{ justifyContent: "center" }}>
               {lang === "ta" ? "உங்கள் அடுத்த படி" : "Your Next Step"}
             </span>
             <h3
@@ -1057,7 +1025,7 @@ export function LuxuryApp() {
                 fontSize: "30px",
                 fontWeight: 400,
                 lineHeight: 1.15,
-                margin: "0 0 14px",
+                margin: "0 0 12px",
               }}
             >
               {lang === "ta"
@@ -1068,8 +1036,8 @@ export function LuxuryApp() {
               style={{
                 fontSize: "14px",
                 lineHeight: 1.7,
-                color: "var(--ink-on-dark-muted)",
-                margin: "0 0 26px",
+                color: "var(--ink-body)",
+                margin: "0 0 24px",
               }}
             >
               {lang === "ta"
@@ -1078,7 +1046,7 @@ export function LuxuryApp() {
             </p>
             <button
               type="button"
-              className="ed-btn-gold"
+              className="ed-btn-rose"
               style={{ width: "100%" }}
               onClick={() => {
                 setShowConsultPopup(false);
@@ -1094,7 +1062,7 @@ export function LuxuryApp() {
               style={{
                 background: "none",
                 border: "none",
-                color: "var(--ink-on-dark-soft)",
+                color: "var(--ink-muted)",
                 fontSize: "11px",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
@@ -1102,7 +1070,7 @@ export function LuxuryApp() {
                 cursor: "pointer",
               }}
             >
-              {lang === "ta" ? "தொடர்ந்து பார்க்க" : "Continue Exploring"}
+              {lang === "ta" ? "தொடர்ந்து பார்க்க" : "Continue browsing"}
             </button>
           </div>
         </div>
@@ -1112,7 +1080,7 @@ export function LuxuryApp() {
 }
 
 /* ==========================================================================
-   PAGE 1: HOME PAGE — 11 COUTURE SECTIONS + REAL-TIME 3D WEBGL
+   PAGE 1: HOME PAGE — LUMINOUS ROSE-SILK 3D BEAUTY ARCHITECTURE
    ========================================================================== */
 function HomePage({
   navigate,
@@ -1152,19 +1120,19 @@ function HomePage({
       headline:
         lang === "ta"
           ? "இயற்கையான மெல்லிய முடி இழை வடிவம்"
-          : "Fine hair-stroke brows crafted to blend seamlessly into your natural growth.",
+          : "Fine hair-stroke brows that look like your own.",
       idealFor:
         lang === "ta"
           ? "சாதாரண மற்றும் உலர் சருமம், இடைவெளி உள்ள புருவங்களுக்கு மிகச் சிறந்தது."
-          : "Normal to dry skin, sparse or over-plucked brows seeking a soft, feathery bare-skin finish.",
+          : "Normal to dry skin, thin or gappy brows, and anyone who wants a soft, realistic finish with no makeup look.",
       healedLook:
         lang === "ta"
           ? "இயற்கை முடி இழைகள் போன்ற அதிநுட்பமான தோற்றம்."
-          : "Ultra-fine, realistic strokes following your natural brow flow.",
+          : "Ultra-fine, realistic hair strokes following your natural brow growth pattern.",
       bestSkin: lang === "ta" ? "சாதாரண முதல் உலர் சருமம்" : "Normal to Dry Skin",
       longevity: lang === "ta" ? "12 முதல் 18 மாதங்கள்" : "12 to 18 Months",
       slug: "microblading",
-      image: ASSETS.testimonialBrowsNaturalImg,
+      image: ASSETS.editorialBrowsImg,
     },
     "ombre-brows": {
       name: "Ombre (Powder) Brows",
@@ -1173,40 +1141,40 @@ function HomePage({
       headline:
         lang === "ta"
           ? "மென்மையான பவுடர் மேக்கப் புருவ தோற்றம்"
-          : "Airy, pixelated brow definition that heals like brushed couture powder.",
+          : "Soft, brushed-on definition, like brow makeup that never fades overnight.",
       idealFor:
         lang === "ta"
           ? "எண்ணெய் பசை அல்லது கலவை சருமம் உள்ளவர்களுக்கும், நேர்த்தியான மேக்கப் தோற்றம் விரும்புபவர்களுக்கும் ஏற்றது."
-          : "Oily, combination, or mature skin types wanting polished symmetry and long retention.",
+          : "Oily or combination skin, mature skin, and anyone who loves a defined, filled-in brow.",
       healedLook:
         lang === "ta"
           ? "முன்புறம் லேசாகவும் வால் பகுதி நேர்த்தியாகவும் இருக்கும் பவுடர் நிழல்."
-          : "Soft misty gradient — translucent at the bulb, crisply sculpted toward the tail.",
+          : "Soft powdered gradient — lighter at the front, gently defined through the tail.",
       bestSkin: lang === "ta" ? "எண்ணெய் அல்லது கலவை சருமம்" : "Oily to Combination Skin",
       longevity: lang === "ta" ? "18 முதல் 36 மாதங்கள்" : "18 to 36 Months",
       slug: "ombre-brows",
-      image: ASSETS.testimonialBrowsResultImg,
+      image: ASSETS.aboutImg,
     },
     "combination-brows": {
       name: "Combination Brows",
       price: "₹16,999 (Includes Touch-up)",
-      tag: lang === "ta" ? "ஹைபிரிட் (ஸ்ட்ரோக் + நிழல்)" : "Hybrid Artistry",
+      tag: lang === "ta" ? "ஹைபிரிட் (ஸ்ட்ரோக் + நிழல்)" : "Hybrid (Strokes + Shading)",
       headline:
         lang === "ta"
           ? "முடி இழை + பவுடர் நிழல் — இரண்டின் சிறந்த சங்கமம்"
-          : "Micro-strokes at the front for realism, velvet shading through the arch for depth.",
+          : "Strokes for realism. Shading for depth. The best of both.",
       idealFor:
         lang === "ta"
-          ? "அனைத்து தோல் வகைகளுக்கும் மற்றும் இயற்கையான அடர்த்தி விரும்புபவர்களுக்கும் மிகவும் பிரபலமான தேர்வு."
-          : "Virtually every skin type seeking natural front hair strokes paired with defined body density.",
+          ? "அனைத்து தோல் வகைகளுக்கும், குறைந்த புருவம் மற்றும் மெல்லிய வால் பகுதி உள்ளவர்களுக்கும் ஏற்றது."
+          : "Almost every skin type, brows with gaps and thin tails, and anyone wanting definition with a softer front.",
       healedLook:
         lang === "ta"
           ? "முன்புறம் இயற்கை முடி இழைகளும் நடுவிலும் வால் பகுதியிலும் மென்மையான நிழலும்."
-          : "Feathered hair strokes at the bulb transitioning into airy shading through the tail.",
-      bestSkin: lang === "ta" ? "அனைத்து தோல் வகைகளும்" : "Most Skin Types (Universal)",
+          : "Delicate front hair strokes blended into soft powder shading through the body and tail.",
+      bestSkin: lang === "ta" ? "அனைத்து தோல் வகைகளும்" : "Most Skin Types",
       longevity: lang === "ta" ? "18 முதல் 24 மாதங்கள்" : "18 to 24 Months",
       slug: "combination-brows",
-      image: ASSETS.browTreatmentImg,
+      image: ASSETS.editorialHeroImg,
     },
   };
 
@@ -1221,13 +1189,13 @@ function HomePage({
           label:
             lang === "ta"
               ? "லிப் பிளஷ் & நியூட்ராலைசேஷன்"
-              : "Lip Blush & Dark Lip Neutralization",
+              : "Lip Blush & Neutralization",
         }
       : activeBaTab === "Eyeliner"
         ? {
             before: ASSETS.testimonialEyelinerBeforeImg,
             after: ASSETS.testimonialEyelinerCloseupImg,
-            label: lang === "ta" ? "பர்மனென்ட் ஐலைனர்" : "Lash-Line Permanent Eyeliner",
+            label: lang === "ta" ? "பர்மனென்ட் ஐலைனர்" : "Permanent Eyeliner",
           }
         : {
             before: ASSETS.browsImg,
@@ -1235,7 +1203,7 @@ function HomePage({
             label:
               lang === "ta"
                 ? "இயற்கையான ஹேர்-ஸ்ட்ரோக் மைக்ரோபிளேடிங்"
-                : "Natural Hair-Stroke & Combination Brows",
+                : "Natural Hair-Stroke Microblading",
           };
 
   const scrollToPhilosophy = () => {
@@ -1244,40 +1212,40 @@ function HomePage({
   };
 
   const collageImages = [
-    ASSETS.aboutImg,
-    ASSETS.browTreatmentImg,
-    ASSETS.lipBlushImg,
+    ASSETS.editorialHeroImg,
+    ASSETS.editorialSanctuaryImg,
+    ASSETS.editorialBrowsImg,
+    ASSETS.editorialLipsImg,
     ASSETS.testimonialBrowsResultImg,
-    ASSETS.academyImg,
     ASSETS.testimonialLipsResultImg,
-    ASSETS.galleryFourImg,
-    ASSETS.testimonialBrowsNaturalImg,
+    ASSETS.aboutImg,
+    ASSETS.editorialAcademyImg,
   ];
 
   const topMarqueeWords = [
-    "GOLDEN RATIO 1.618",
+    "NANO BROWS",
     "MICROBLADING",
     "LIP BLUSH",
     "CLINICAL HYGIENE",
     "BESPOKE PMU",
-    "CHENNAI ATELIER",
+    "CHENNAI CLINIC",
   ];
   const bottomMarqueeWords = [
     "Natural Elegance",
     "Healed Perfection",
-    "Master Durga",
-    "Paramedical Restoration",
-    "Accredited Academy",
-    "Timeless Artistry",
+    "Founder Durga",
+    "Paramedical Care",
+    "PMU Academy",
+    "Timeless Beauty",
   ];
 
   return (
     <>
       {/* ====================================================================
-          SECTION 1: FULL-VIEWPORT OBSIDIAN HERO + 3D GOLDEN RATIO WEBGL
+          SECTION 1: LUMINOUS PEARL-SILK 3D HERO (ZERO TECH VIBE — PURE BEAUTY)
           ==================================================================== */}
       <section className="ed-hero">
-        <GoldenRatioScene variant="hero" />
+        <BeautySilkScene theme="pearl" />
 
         <div className="ed-shell ed-hero-grid">
           <div>
@@ -1296,7 +1264,7 @@ function HomePage({
             <div className="ed-hero-ctas">
               <button
                 type="button"
-                className="ed-btn-gold"
+                className="ed-btn-rose"
                 onClick={() => onBook("Free Consultation")}
               >
                 {t.hero.btnConsultation}
@@ -1304,7 +1272,7 @@ function HomePage({
               </button>
               <button
                 type="button"
-                className="ed-btn-glass"
+                className="ed-btn-outline-plum"
                 onClick={() => navigate("/services")}
               >
                 {t.hero.btnTreatments}
@@ -1314,9 +1282,9 @@ function HomePage({
 
             <div className="ed-hero-proof">
               <div className="ed-avatar-stack">
-                <img src={ASSETS.testimonialBrowsNaturalImg} alt="Verified Browlicious client" />
-                <img src={ASSETS.testimonialLipsResultImg} alt="Verified Lip Blush client" />
-                <img src={ASSETS.testimonialBrowsResultImg} alt="Verified Microblading client" />
+                <img src={ASSETS.testimonialBrowsNaturalImg} alt="Client result" />
+                <img src={ASSETS.testimonialLipsResultImg} alt="Lip Blush client" />
+                <img src={ASSETS.testimonialBrowsResultImg} alt="Microblading client" />
                 <span className="ed-avatar-count">5k+</span>
               </div>
               <div className="ed-proof-copy">
@@ -1329,95 +1297,74 @@ function HomePage({
             </div>
           </div>
 
-          <div className="ed-hero-visual">
-            <Tilt3DCard className="ed-hero-portrait-card" maxTilt={6}>
-              <span className="ed-hero-phi-caption">Φ 1.618 · Golden Ratio</span>
+          <div className="ed-hero-visual ed-hero-float">
+            <Tilt3DCard className="ed-hero-portrait-card" maxTilt={5}>
               <div className="ed-hero-emblem-anchor">
                 <CircularEmblem
-                  size={108}
+                  size={102}
                   onClick={scrollToPhilosophy}
-                  ariaLabel="Scroll to Browlicious philosophy"
+                  ariaLabel="Scroll to explore Browlicious"
                 />
               </div>
               <div className="ed-hero-portrait-inner">
                 <img
-                  src={ASSETS.aboutImg}
-                  alt="Precision hair-stroke microblading artistry at Browlicious Chennai"
+                  src={ASSETS.editorialHeroImg}
+                  alt="Natural microbladed brows and soft rose lip blush at Browlicious Chennai"
                 />
-                <div className="ed-hero-portrait-scrim" />
-                <div className="ed-hero-portrait-footer">
-                  <div className="ed-hero-hygiene-pill">
-                    <strong>
-                      <ShieldCheck size={14} />
-                      {t.hero.hygieneTitle}
-                    </strong>
-                    <p>{t.hero.hygieneDesc}</p>
-                  </div>
-                </div>
               </div>
             </Tilt3DCard>
+            <span className="ed-hero-whisper">
+              <ShieldCheck size={14} style={{ color: "var(--rose)" }} />
+              {t.hero.hygieneTitle} · {t.topbar.location}
+            </span>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          SECTION 2: OBSIDIAN GLOBAL MISSION + 5-COLUMN ARCHITECTURAL STATS
+          SECTION 2: ANIMATED SCROLL COUNTERS STRIP
           ==================================================================== */}
-      <section className="ed-stats-band ed-on-dark">
+      <section className="ed-metrics-strip" aria-label="Clinic Milestones">
         <div className="ed-shell">
-          <div className="ed-mission-split ed-reveal">
-            <div>
-              <span className="ed-eyebrow ed-eyebrow-gold">
-                {lang === "ta" ? "சென்னையின் முதன்மை அழகியல் மையம்" : "The Browlicious Standard"}
-              </span>
-              <h2 className="ed-mission-kicker">
-                {lang === "ta" ? (
-                  <>
-                    துல்லியமான கலைநயம். <em>மருத்துவ சுகாதாரம்.</em>
-                  </>
-                ) : (
-                  <>
-                    European precision. <em>Medical-grade artistry.</em>
-                  </>
-                )}
-              </h2>
-            </div>
-            <p className="ed-mission-body">
-              {lang === "ta"
-                ? "அண்ணா நகர் கிழக்கில் அமைந்துள்ள பிரௌலிசியஸ் கிளினிக் & அகாடமி, ஒவ்வொரு முகத்தின் எலும்பு அமைப்பிற்கும் கோல்டன் ரேஷியோ அளவீட்டின் அடிப்படையில் மென்மையான, இயற்கையான பர்மனன்ட் மேக்கப் சிகிச்சைகளையும், நேரடி பயிற்சிகளையும் வழங்குகிறது."
-                : "Inside our Anna Nagar East sanctuary, every brow arch, lip neutralization, scalp density map, and paramedical restoration is engineered with Golden Ratio calipers and REACH-compliant pigments — built to heal soft, authentic, and enduring."}
-            </p>
-          </div>
-
-          <div className="ed-stats-row ed-reveal">
+          <div className="ed-stats-row">
             <div className="ed-stat-cell">
-              <span className="ed-stat-num">5,000+</span>
+              <span className="ed-stat-num ed-count" data-target="5000" data-suffix="+">
+                5,000+
+              </span>
               <span className="ed-stat-label">
                 {lang === "ta" ? "மகிழ்ச்சியான வாடிக்கையாளர்கள்" : "Clients Treated"}
               </span>
             </div>
             <div className="ed-stat-cell">
-              <span className="ed-stat-num">8+ Yrs</span>
+              <span className="ed-stat-num ed-count" data-target="8" data-suffix="+ Yrs">
+                8+ Yrs
+              </span>
               <span className="ed-stat-label">
-                {lang === "ta" ? "மருத்துவ PMU அனுபவம்" : "Clinical Mastery"}
+                {lang === "ta" ? "மருத்துவ PMU அனுபவம்" : "Experience"}
               </span>
             </div>
             <div className="ed-stat-cell">
-              <span className="ed-stat-num">350+</span>
+              <span className="ed-stat-num ed-count" data-target="350" data-suffix="+">
+                350+
+              </span>
               <span className="ed-stat-label">
                 {lang === "ta" ? "5-நட்சத்திர மதிப்பீடுகள்" : "5-Star Reviews"}
               </span>
             </div>
             <div className="ed-stat-cell">
-              <span className="ed-stat-num">500+</span>
+              <span className="ed-stat-num ed-count" data-target="500" data-suffix="+">
+                500+
+              </span>
               <span className="ed-stat-label">
-                {lang === "ta" ? "பயிற்சி பெற்ற கலைஞர்கள்" : "Artists Certified"}
+                {lang === "ta" ? "பயிற்சி பெற்ற கலைஞர்கள்" : "Artists Trained"}
               </span>
             </div>
             <div className="ed-stat-cell">
-              <span className="ed-stat-num">100%</span>
+              <span className="ed-stat-num ed-count" data-target="100" data-suffix="%">
+                100%
+              </span>
               <span className="ed-stat-label">
-                {lang === "ta" ? "ஸ்டெரைல் பாதுகாப்பு" : "Single-Use Sterile"}
+                {lang === "ta" ? "ஸ்டெரைல் பாதுகாப்பு" : "Sterile Single-Use"}
               </span>
             </div>
           </div>
@@ -1425,28 +1372,24 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 3: WARM ALABASTER BRAND PHILOSOPHY (#f2f1f0)
+          SECTION 3: PHILOSOPHY + SANCTUARY EDITORIAL FEATURE (PARALLAX CURTAIN)
           ==================================================================== */}
-      <section id="atelier-philosophy" className="ed-alabaster-band">
-        <div className="ed-shell ed-reveal">
-          <span className="ed-eyebrow">{t.philosophy.eyebrow}</span>
-          <h2 className="ed-section-title" style={{ maxWidth: "980px" }}>
-            {t.philosophy.titleStart}
-            <em>{t.philosophy.titleEm}</em>
-          </h2>
-          <div className="ed-philosophy-rule" />
-          <div className="ed-philosophy-grid">
-            <p className="ed-philosophy-copy">{t.philosophy.desc}</p>
-            <div className="ed-philosophy-actions">
-              <p className="ed-philosophy-note">
-                {lang === "ta"
-                  ? "ஒவ்வொரு சிகிச்சைக்கும் முன் உங்கள் முக அமைப்பிற்கு ஏற்ப வரைந்து காட்டி, உங்கள் முழு ஒப்புதலுக்குப் பிறகே தொடங்குகிறோம்."
-                  : "Nothing begins until we map your bone structure, test custom-blended undertone pigments, and receive your complete approval."}
+      <section id="atelier-philosophy" className="ed-sanctuary-band">
+        <div className="ed-shell">
+          <div className="ed-sanctuary-grid">
+            <div className="ed-reveal">
+              <span className="ed-eyebrow">{t.philosophy.eyebrow}</span>
+              <h2 className="ed-section-title">
+                {t.philosophy.titleStart}
+                <em>{t.philosophy.titleEm}</em>
+              </h2>
+              <p className="ed-lead" style={{ marginBottom: "30px" }}>
+                {t.philosophy.desc}
               </p>
               <div className="ed-action-inline">
                 <button
                   type="button"
-                  className="ed-btn-dark"
+                  className="ed-btn-rose"
                   onClick={() => onBook("Free Consultation")}
                 >
                   {t.philosophy.btnConsultation}
@@ -1454,19 +1397,28 @@ function HomePage({
                 </button>
                 <button
                   type="button"
-                  className="ed-btn-outline-dark"
+                  className="ed-btn-outline-plum"
                   onClick={() => navigate("/about")}
                 >
                   {t.philosophy.btnStory}
                 </button>
               </div>
             </div>
+
+            <div className="ed-sanctuary-frame ed-curtain">
+              <img
+                src={ASSETS.editorialSanctuaryImg}
+                alt="Browlicious Luxury PMU Sanctuary Aesthetic"
+                className="ed-parallax-img"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          SECTION 4: ALABASTER 4-COLUMN PORTRAIT TREATMENT SHOWCASE + 3D TILT
+          SECTION 4: 4-COLUMN VOGUE PORTRAIT TREATMENT GALLERY (3D TILT)
           ==================================================================== */}
       <section className="ed-treatments-band">
         <div className="ed-shell">
@@ -1478,14 +1430,14 @@ function HomePage({
                 <em>{t.featuredServices.titleEm}</em>
               </h2>
             </div>
-            <p className="ed-lead" style={{ color: "var(--ink-body)", maxWidth: "460px" }}>
+            <p className="ed-lead" style={{ maxWidth: "440px" }}>
               {t.featuredServices.desc}
             </p>
           </div>
 
           <div className="ed-filter-bar ed-reveal" role="tablist" aria-label="Filter treatments">
             {[
-              { key: "Signature", label: lang === "ta" ? "முதன்மை சிகிச்சைகள் (8)" : "Signature Curated (8)" },
+              { key: "Signature", label: lang === "ta" ? "முதன்மை சிகிச்சைகள் (8)" : "Signature (8)" },
               { key: "Brows", label: t.servicesPage.browsTab },
               { key: "Lips & Eyes", label: t.servicesPage.lipsEyesTab },
               { key: "Scalp Micropigmentation", label: t.servicesPage.smpTab },
@@ -1508,21 +1460,20 @@ function HomePage({
             {displayedTreatments.map((service) => (
               <Tilt3DCard
                 key={service.slug}
-                className="ed-portrait-card ed-reveal"
-                maxTilt={6}
+                className="ed-portrait-card ed-curtain"
+                maxTilt={5}
                 onClick={() => navigate(`/services/${service.slug}`)}
               >
                 <img src={service.image} alt={service.name} loading="lazy" />
                 <div className="ed-portrait-scrim" />
                 <div className="ed-portrait-top">
-                  <span className="ed-portrait-cat">{service.category}</span>
                   <span className="ed-portrait-price">
                     {service.price.split("(")[0].trim()}
                   </span>
                 </div>
                 <div className="ed-portrait-body">
+                  <span className="ed-portrait-cat">{service.category}</span>
                   <h3 className="ed-portrait-title">{service.name}</h3>
-                  <p className="ed-portrait-sub">{service.headline}</p>
                   <div className="ed-portrait-footer">
                     <span>{service.duration}</span>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
@@ -1537,7 +1488,7 @@ function HomePage({
           <div className="ed-center-cta ed-reveal">
             <button
               type="button"
-              className="ed-btn-dark"
+              className="ed-btn-plum"
               onClick={() => navigate("/services")}
             >
               {t.servicesPage.viewAllBtn}
@@ -1548,7 +1499,7 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 5: INTERACTIVE BROW TECHNIQUE DECISION ATELIER
+          SECTION 5: INTERACTIVE BROW DECISION GUIDE
           ==================================================================== */}
       <section className="ed-brow-guide-band">
         <div className="ed-shell">
@@ -1557,16 +1508,16 @@ function HomePage({
               <span className="ed-eyebrow">{t.browGuide.eyebrow}</span>
               <h2 className="ed-section-title">{t.browGuide.title}</h2>
             </div>
-            <p className="ed-lead" style={{ color: "var(--ink-body)", maxWidth: "460px" }}>
+            <p className="ed-lead" style={{ maxWidth: "440px" }}>
               {t.browGuide.desc}
             </p>
           </div>
 
           <div className="ed-filter-bar ed-reveal">
             {[
-              { key: "microblading", label: lang === "ta" ? "மைக்ரோபிளேடிங்" : "Microblading (Hair Strokes)" },
-              { key: "ombre-brows", label: lang === "ta" ? "ஓம்ப்ரே பவுடர் புருவம்" : "Ombre Powder Brows" },
-              { key: "combination-brows", label: lang === "ta" ? "காம்பினேஷன் புருவம்" : "Combination Brows (Hybrid)" },
+              { key: "microblading", label: lang === "ta" ? "மைக்ரோபிளேடிங்" : "Microblading" },
+              { key: "ombre-brows", label: lang === "ta" ? "ஓம்ப்ரே புருவம்" : "Ombre Powder Brows" },
+              { key: "combination-brows", label: lang === "ta" ? "காம்பினேஷன் புருவம்" : "Combination Brows" },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -1613,17 +1564,17 @@ function HomePage({
               <div className="ed-action-inline">
                 <button
                   type="button"
-                  className="ed-btn-dark"
+                  className="ed-btn-rose"
                   onClick={() => onBook(activeBrow.name)}
                 >
                   {t.browGuide.btnBookThis}
                 </button>
                 <button
                   type="button"
-                  className="ed-btn-outline-dark"
+                  className="ed-btn-outline-plum"
                   onClick={() => navigate(`/services/${activeBrow.slug}`)}
                 >
-                  {lang === "ta" ? "முழு விவரங்கள்" : "Read Full Guide"}
+                  {lang === "ta" ? "முழு விவரங்கள்" : "View Details"}
                   <ArrowRight size={14} />
                 </button>
               </div>
@@ -1638,14 +1589,14 @@ function HomePage({
                   <th>{t.browGuide.colLook}</th>
                   <th>{t.browGuide.colSkin}</th>
                   <th>{t.browGuide.colLongevity}</th>
-                  <th>{lang === "ta" ? "பக்கம்" : "Explore"}</th>
+                  <th>{lang === "ta" ? "விவரம்" : "Details"}</th>
                 </tr>
               </thead>
               <tbody>
                 {BROW_COMPARISON_TABLE.map((row) => (
                   <tr key={row.technique}>
                     <td>
-                      <strong style={{ color: "var(--ink-dark)" }}>{row.technique}</strong>
+                      <strong style={{ color: "var(--plum)" }}>{row.technique}</strong>
                     </td>
                     <td>{row.look}</td>
                     <td>{row.bestSkin}</td>
@@ -1668,21 +1619,24 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 6: ARCHITECTURAL HORIZON SPLIT (7-STEP PMU JOURNEY)
+          SECTION 6: SCROLL-SCRUBBED 7-STEP PMU JOURNEY
           ==================================================================== */}
       <section className="ed-horizon-section">
         <div className="ed-shell">
-          <div className="ed-horizon-head ed-reveal">
+          <div className="ed-reveal" style={{ maxWidth: "700px" }}>
             <span className="ed-eyebrow">{t.homeJourney.eyebrow}</span>
             <h2 className="ed-section-title">{t.homeJourney.title}</h2>
-            <p className="ed-lead" style={{ color: "var(--ink-body)" }}>
-              {t.homeJourney.desc}
-            </p>
+            <p className="ed-lead">{t.homeJourney.desc}</p>
+          </div>
+
+          {/* Live Scroll-Scrubbed Progress Line */}
+          <div className="ed-journey-progress-track" aria-hidden="true">
+            <div className="ed-journey-progress-fill" />
           </div>
 
           <div className="ed-horizon-grid">
             {CLIENT_JOURNEY_STEPS.map((step) => (
-              <Tilt3DCard key={step.step} className="ed-journey-card ed-reveal" maxTilt={5}>
+              <Tilt3DCard key={step.step} className="ed-journey-card ed-reveal" maxTilt={4}>
                 <span className="ed-journey-num">{step.step}</span>
                 <div>
                   <h4>{step.title}</h4>
@@ -1692,21 +1646,21 @@ function HomePage({
             ))}
 
             <div className="ed-journey-card ed-journey-cta-card ed-reveal">
-              <span className="ed-journey-num" style={{ color: "var(--bronze-light)" }}>
-                Φ
+              <span className="ed-journey-num" style={{ color: "var(--rose-soft)" }}>
+                ✦
               </span>
               <div>
                 <h4>
-                  {lang === "ta" ? "முழு பராமரிப்பு & கேள்விகள்" : "Healing & Aftercare Guide"}
+                  {lang === "ta" ? "முழு பராமரிப்பு & கேள்விகள்" : "Aftercare & FAQ Guide"}
                 </h4>
                 <p>
                   {lang === "ta"
                     ? "சிகிச்சைக்குப் பிறகு 7-10 நாட்கள் பராமரிப்பு மற்றும் முழு FAQ வழிகாட்டி."
-                    : "Explore our day-by-day healing protocol, contraindications, and complete FAQ."}
+                    : "Explore day-by-day healing rules, suitability checks, and full clinic FAQ."}
                 </p>
                 <button
                   type="button"
-                  className="ed-btn-gold ed-btn-sm"
+                  className="ed-btn-rose ed-btn-sm"
                   onClick={() => navigate("/aftercare")}
                 >
                   {lang === "ta" ? "வழிகாட்டியைக் காண்க" : "Read Aftercare"}
@@ -1719,118 +1673,114 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 7: DUAL OPPOSITE-DIRECTION SERIF MARQUEE (PHIACADEMY)
+          SECTION 7: VELVET PLUM 3D SILK STAGE — MARQUEE + BEFORE/AFTER + POLAROIDS
           ==================================================================== */}
-      <section className="ed-marquee-band" aria-label="Atelier Craftsmanship Highlights">
-        <div className="ed-marquee-row">
-          <div className="ed-marquee-track">
-            {[...topMarqueeWords, ...topMarqueeWords].map((word, idx) => (
-              <span key={`top-${idx}`} className="ed-marquee-item">
-                {word}
-                <span className="ed-marquee-sep" aria-hidden="true" />
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="ed-marquee-row is-reverse">
-          <div className="ed-marquee-track">
-            {[...bottomMarqueeWords, ...bottomMarqueeWords].map((word, idx) => (
-              <span key={`bot-${idx}`} className="ed-marquee-item">
-                {word}
-                <span className="ed-marquee-sep" aria-hidden="true" />
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      <section className="ed-velvet-stage ed-on-dark">
+        <BeautySilkScene theme="velvet" />
 
-      {/* ====================================================================
-          SECTION 8: BEFORE/AFTER COMPARATOR + FANNED POLAROID SUCCESS DECK
-          ==================================================================== */}
-      <section className="ed-transformations-band ed-on-dark">
-        <div className="ed-shell">
-          <div className="ed-ba-layout ed-reveal">
-            <div>
-              <span className="ed-eyebrow ed-eyebrow-gold">{t.beforeAfter.eyebrow}</span>
-              <h2 className="ed-section-title" style={{ color: "#ffffff" }}>
-                {t.beforeAfter.title}
-              </h2>
-              <p
-                className="ed-lead"
-                style={{ color: "var(--ink-on-dark-muted)", marginBottom: "28px" }}
-              >
-                {t.beforeAfter.desc}
-              </p>
-
-              <div className="ed-filter-bar" style={{ marginBottom: "24px" }}>
-                {[
-                  { key: "Brows", label: t.beforeAfter.tabBrows },
-                  { key: "Lips", label: t.beforeAfter.tabLips },
-                  { key: "Eyeliner", label: t.beforeAfter.tabEyeliner },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    className={`ed-filter-pill ed-filter-pill-dark ${
-                      activeBaTab === tab.key ? "active" : ""
-                    }`}
-                    onClick={() => {
-                      setActiveBaTab(tab.key);
-                      setBaPosition(50);
-                    }}
-                  >
-                    {tab.label}
-                  </button>
+        <div className="ed-velvet-inner">
+          <div className="ed-marquee-band" aria-label="Clinic Craftsmanship">
+            <div className="ed-marquee-row">
+              <div className="ed-marquee-track">
+                {[...topMarqueeWords, ...topMarqueeWords].map((word, idx) => (
+                  <span key={`top-${idx}`} className="ed-marquee-item">
+                    {word}
+                    <span className="ed-marquee-sep" aria-hidden="true" />
+                  </span>
                 ))}
               </div>
-
-              <button
-                type="button"
-                className="ed-btn-outline-light ed-btn-sm"
-                onClick={() => navigate("/testimonials")}
-              >
-                {lang === "ta" ? "அனைத்து மாற்றங்களையும் காண்க" : "View All Client Transformations"}
-                <ArrowRight size={14} />
-              </button>
             </div>
-
-            <BeforeAfterCompare
-              beforeImg={baSlide.before}
-              afterImg={baSlide.after}
-              labelBefore={t.beforeAfter.labelBefore}
-              labelAfter={t.beforeAfter.labelAfter}
-              caption={`${baSlide.label} · ${t.beforeAfter.caption}`}
-              position={baPosition}
-              onChangePosition={setBaPosition}
-            />
+            <div className="ed-marquee-row is-reverse">
+              <div className="ed-marquee-track">
+                {[...bottomMarqueeWords, ...bottomMarqueeWords].map((word, idx) => (
+                  <span key={`bot-${idx}`} className="ed-marquee-item">
+                    {word}
+                    <span className="ed-marquee-sep" aria-hidden="true" />
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="ed-reveal">
-            <PolaroidDeck
-              stories={TRANSFORMATION_STORIES}
-              lang={lang}
-              onInspectService={(slug) => navigate(`/services/${slug}`)}
-              onBook={(treatment) => onBook(treatment)}
-            />
+          <div className="ed-transformations-band">
+            <div className="ed-shell">
+              <div className="ed-ba-layout ed-reveal">
+                <div>
+                  <span className="ed-eyebrow ed-eyebrow-light">{t.beforeAfter.eyebrow}</span>
+                  <h2 className="ed-section-title">{t.beforeAfter.title}</h2>
+                  <p className="ed-lead" style={{ marginBottom: "26px" }}>
+                    {t.beforeAfter.desc}
+                  </p>
+
+                  <div className="ed-filter-bar" style={{ marginBottom: "24px" }}>
+                    {[
+                      { key: "Brows", label: t.beforeAfter.tabBrows },
+                      { key: "Lips", label: t.beforeAfter.tabLips },
+                      { key: "Eyeliner", label: t.beforeAfter.tabEyeliner },
+                    ].map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        className={`ed-filter-pill ed-filter-pill-dark ${
+                          activeBaTab === tab.key ? "active" : ""
+                        }`}
+                        onClick={() => {
+                          setActiveBaTab(tab.key);
+                          setBaPosition(50);
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="ed-btn-outline-light ed-btn-sm"
+                    onClick={() => navigate("/testimonials")}
+                  >
+                    {lang === "ta" ? "அனைத்து மாற்றங்களையும் காண்க" : "View All Transformations"}
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+
+                <BeforeAfterCompare
+                  beforeImg={baSlide.before}
+                  afterImg={baSlide.after}
+                  labelBefore={t.beforeAfter.labelBefore}
+                  labelAfter={t.beforeAfter.labelAfter}
+                  caption={`${baSlide.label} · ${t.beforeAfter.caption}`}
+                  position={baPosition}
+                  onChangePosition={setBaPosition}
+                />
+              </div>
+
+              <div className="ed-reveal">
+                <PolaroidDeck
+                  stories={TRANSFORMATION_STORIES}
+                  lang={lang}
+                  onInspectService={(slug) => navigate(`/services/${slug}`)}
+                  onBook={(treatment) => onBook(treatment)}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          SECTION 9: FOUNDER DURGA & BROWLICIOUS ACADEMY DUAL DARK CARDS
+          SECTION 8: FOUNDER DURGA & BROWLICIOUS ACADEMY (LIGHT PEARL CARDS)
           ==================================================================== */}
-      <section className="ed-dual-showcase-band ed-on-dark">
+      <section className="ed-dual-showcase-band">
         <div className="ed-shell">
           <div className="ed-dual-grid">
-            {/* Founder Durga Card */}
-            <Tilt3DCard className="ed-feature-dark-card ed-reveal" maxTilt={4}>
-              <div className="ed-feature-media">
+            <Tilt3DCard className="ed-feature-card ed-reveal" maxTilt={4}>
+              <div className="ed-feature-media ed-curtain">
                 <img src={ASSETS.founderImg} alt="Founder Durga - Master PMU Artist Chennai" />
-                <div className="ed-feature-media-scrim" />
               </div>
               <div className="ed-feature-content">
                 <div>
-                  <span className="ed-eyebrow ed-eyebrow-gold">{t.homeFounder.eyebrow}</span>
+                  <span className="ed-eyebrow">{t.homeFounder.eyebrow}</span>
                   <h3>
                     {t.homeFounder.title} — <em>Master Artist</em>
                   </h3>
@@ -1857,14 +1807,14 @@ function HomePage({
                 <div className="ed-action-inline">
                   <button
                     type="button"
-                    className="ed-btn-gold ed-btn-sm"
+                    className="ed-btn-rose ed-btn-sm"
                     onClick={() => onBook("Consultation with Durga")}
                   >
                     {t.homeFounder.btnBook}
                   </button>
                   <button
                     type="button"
-                    className="ed-btn-glass ed-btn-sm"
+                    className="ed-btn-outline-plum ed-btn-sm"
                     onClick={() => navigate("/about")}
                   >
                     {t.homeFounder.btnStory}
@@ -1873,25 +1823,16 @@ function HomePage({
               </div>
             </Tilt3DCard>
 
-            {/* Browlicious PMU Academy Card */}
-            <Tilt3DCard className="ed-feature-dark-card ed-reveal" maxTilt={4}>
-              <div className="ed-feature-media">
-                <img src={ASSETS.academyImg} alt="Browlicious PMU Academy Students & Live Model Training" />
-                <div className="ed-feature-media-scrim" />
+            <Tilt3DCard className="ed-feature-card ed-reveal" maxTilt={4}>
+              <div className="ed-feature-media ed-curtain">
+                <img src={ASSETS.editorialAcademyImg} alt="Browlicious PMU Academy Students & Training" />
               </div>
               <div className="ed-feature-content">
                 <div>
-                  <span className="ed-eyebrow ed-eyebrow-gold">{t.academy.eyebrow}</span>
+                  <span className="ed-eyebrow">{t.academy.eyebrow}</span>
                   <h3>
-                    {lang === "ta" ? (
-                      <>
-                        பிரௌலிசியஸ் <em>PMU அகாடமி</em>
-                      </>
-                    ) : (
-                      <>
-                        Train with Masters, <em>Lead the Craft.</em>
-                      </>
-                    )}
+                    {t.academy.titleStart}
+                    <em>{t.academy.titleEm}</em>
                   </h3>
                   <p>{t.academy.standardsP1}</p>
                   <ul className="ed-cred-list">
@@ -1905,20 +1846,20 @@ function HomePage({
                       <Check size={15} className="ed-cred-icon" />
                       {lang === "ta"
                         ? "நேரடி மனித மாடல்கள் பயிற்சி மற்றும் சிறிய வகுப்புகள்"
-                        : "Supervised live human model practice inside our real clinic"}
+                        : "Supervised live human model practice inside our Anna Nagar clinic"}
                     </li>
                     <li>
                       <Award size={15} className="ed-cred-icon" />
                       {lang === "ta"
                         ? "500+ வெற்றிகரமான மாணவர்கள் மற்றும் வாழ்நாள் வழிகாட்டல்"
-                        : "500+ certified graduates with lifetime mentorship from Durga"}
+                        : "500+ certified artists trained with lifetime mentorship from Durga"}
                     </li>
                   </ul>
                 </div>
                 <div className="ed-action-inline">
                   <button
                     type="button"
-                    className="ed-btn-gold ed-btn-sm"
+                    className="ed-btn-rose ed-btn-sm"
                     onClick={() => navigate("/academy")}
                   >
                     {lang === "ta" ? "அகாடமி படிப்புகள்" : "Explore Academy"}
@@ -1926,7 +1867,7 @@ function HomePage({
                   </button>
                   <button
                     type="button"
-                    className="ed-btn-glass ed-btn-sm"
+                    className="ed-btn-outline-plum ed-btn-sm"
                     onClick={() => onBook("Academy Discovery Call")}
                   >
                     {t.academy.btnDiscovery}
@@ -1939,7 +1880,7 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 10: SIX UNCOMPROMISING PILLARS + CLINICAL HYGIENE STRIP
+          SECTION 9: SIX PILLARS & CLINICAL SAFETY STRIP
           ==================================================================== */}
       <section className="ed-pillars-band">
         <div className="ed-shell">
@@ -1951,7 +1892,7 @@ function HomePage({
                 <em>{t.pillars.titleEm}</em>
               </h2>
             </div>
-            <p className="ed-lead" style={{ color: "var(--ink-body)", maxWidth: "460px" }}>
+            <p className="ed-lead" style={{ maxWidth: "450px" }}>
               {t.pillars.desc}
             </p>
           </div>
@@ -1997,7 +1938,7 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 11: FULL-BLEED DIAGONAL COLLAGE CLOSING CTA
+          SECTION 10: DIAGONAL COUTURE GALLERY CLOSING CTA
           ==================================================================== */}
       <section className="ed-collage-cta">
         <div className="ed-collage-bg" aria-hidden="true">
@@ -2010,8 +1951,8 @@ function HomePage({
         <div className="ed-collage-scrim" aria-hidden="true" />
 
         <div className="ed-shell ed-collage-inner ed-reveal">
-          <span className="ed-eyebrow ed-eyebrow-gold" style={{ justifyContent: "center" }}>
-            {lang === "ta" ? "உங்கள் அடுத்த படி" : "Begin Your Transformation"}
+          <span className="ed-eyebrow ed-eyebrow-light" style={{ justifyContent: "center" }}>
+            {lang === "ta" ? "உங்கள் அடுத்த படி" : "Your Next Step"}
           </span>
           <h2>
             {lang === "ta"
@@ -2026,7 +1967,7 @@ function HomePage({
           <div className="ed-action-inline" style={{ justifyContent: "center" }}>
             <button
               type="button"
-              className="ed-btn-gold"
+              className="ed-btn-rose"
               onClick={() => onBook("Free Consultation")}
             >
               {t.hero.btnConsultation}
@@ -2053,7 +1994,7 @@ function AboutPage({ navigate, onBook, t, lang }) {
   return (
     <div>
       <section className="ed-page-hero">
-        <GoldenRatioScene variant="compact" />
+        <BeautySilkScene theme="pearl" />
         <div className="ed-shell ed-page-hero-inner">
           <nav className="ed-breadcrumb" aria-label="Breadcrumb">
             <button type="button" onClick={() => navigate("/")}>
@@ -2062,14 +2003,12 @@ function AboutPage({ navigate, onBook, t, lang }) {
             <span>/</span>
             <span>{t.about.breadcrumb}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.about.eyebrow}</span>
+          <span className="ed-eyebrow">{t.about.eyebrow}</span>
           <h1 className="ed-page-h1">
             {t.about.titleStart}
             <em>{t.about.titleEm}</em>
           </h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {t.about.lead}
-          </p>
+          <p className="ed-lead">{t.about.lead}</p>
         </div>
       </section>
 
@@ -2077,14 +2016,29 @@ function AboutPage({ navigate, onBook, t, lang }) {
         <div className="ed-shell">
           <div className="ed-split-2 ed-reveal">
             <div>
-              <div className="ed-about-portrait">
+              <div className="ed-about-portrait ed-curtain">
                 <img src={ASSETS.founderImg} alt="Durga - Founder of Browlicious Chennai" />
               </div>
-              <div style={{ marginTop: "16px", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <div
+                style={{
+                  marginTop: "16px",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                }}
+              >
                 <strong style={{ fontFamily: "var(--font-serif)", fontSize: "24px", fontWeight: 400 }}>
                   {t.about.founderName}
                 </strong>
-                <span style={{ fontSize: "11px", letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--bronze-dark)", fontWeight: 700 }}>
+                <span
+                  style={{
+                    fontSize: "11px",
+                    letterSpacing: "0.14em",
+                    textTransform: "uppercase",
+                    color: "var(--rose)",
+                    fontWeight: 700,
+                  }}
+                >
                   {t.about.founderRole}
                 </span>
               </div>
@@ -2107,7 +2061,7 @@ function AboutPage({ navigate, onBook, t, lang }) {
 
               <button
                 type="button"
-                className="ed-btn-dark"
+                className="ed-btn-rose"
                 onClick={() => onBook("Consultation with Durga")}
               >
                 {t.about.btnBookDurga}
@@ -2117,10 +2071,10 @@ function AboutPage({ navigate, onBook, t, lang }) {
         </div>
       </section>
 
-      <section className="ed-stats-band ed-on-dark">
+      <section className="ed-brow-guide-band">
         <div className="ed-shell ed-reveal">
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.about.valuesEyebrow}</span>
-          <h2 className="ed-section-title" style={{ color: "#ffffff", marginBottom: "40px" }}>
+          <span className="ed-eyebrow">{t.about.valuesEyebrow}</span>
+          <h2 className="ed-section-title" style={{ marginBottom: "38px" }}>
             {t.about.valuesTitleStart}
             <em>{t.about.valuesTitleEm}</em>
           </h2>
@@ -2133,15 +2087,15 @@ function AboutPage({ navigate, onBook, t, lang }) {
                 desc:
                   lang === "ta"
                     ? "கடுமையான மருத்துவ நடைமுறை: ஒருமுறை மட்டுமே பயன்படுத்தும் ஊசிகள் மற்றும் முன்கூட்டிய ஒவ்வாமை பரிசோதனை."
-                    : "Strict clinical protocol: single-use EO-sterilized cartridges, sterile field, and pre-procedure patch testing.",
+                    : "Strict clinical protocol: single-use needles, sterile field, and pre-procedure patch testing.",
               },
               {
                 num: "02",
-                title: lang === "ta" ? "தனிப்பயன் வரைபடம்" : "Golden Ratio Mapping",
+                title: lang === "ta" ? "தனிப்பயன் வரைபடம்" : "Custom Mapping",
                 desc:
                   lang === "ta"
                     ? "ஸ்டென்சில்கள் கிடையாது. உங்கள் முக எலும்பு அமைப்பு மற்றும் புன்னகைக்கு ஏற்ப அளவிடப்பட்டு வடிவமைக்கப்படுகிறது."
-                    : "Zero stencils. Every arch, lip contour, and liner is mapped with precision calipers to your bone structure.",
+                    : "No stencils. Every arch, liner, and curve is measured and mapped to your unique facial bone structure.",
               },
               {
                 num: "03",
@@ -2149,25 +2103,32 @@ function AboutPage({ navigate, onBook, t, lang }) {
                 desc:
                   lang === "ta"
                     ? "ஹைபோஅலர்ஜெனிக், நிலையான நிறமிகள் நீலமாகவோ சாம்பலாகவோ மாறாமல் அழகாக குணமாகும்."
-                    : "Hypoallergenic REACH-compliant pigments formulated to fade gracefully without shifting ash, blue, or salmon.",
+                    : "Hypoallergenic, stable pigments that do not turn ash, blue or salmon pink as they fade.",
               },
               {
                 num: "04",
-                title: lang === "ta" ? "முழுமையான வழிகாட்டல்" : "Lifetime Mentorship",
+                title: lang === "ta" ? "முழுமையான வழிகாட்டல்" : "Long-Term Mentorship",
                 desc:
                   lang === "ta"
                     ? "அகாடமி மாணவர்களுக்கு வாழ்நாள் வழிகாட்டல் மற்றும் கிளினிக் வாடிக்கையாளர்களுக்கு முழுமையான பராமரிப்பு உதவி."
-                    : "Continuous post-healing care for every clinic client and lifetime advisory for every Browlicious Academy graduate.",
+                    : "Lifetime advisory for academy graduates and ongoing healing support for every clinic client.",
               },
             ].map((val) => (
-              <div key={val.num} className="ed-editorial-box ed-editorial-box-dark">
-                <span style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontSize: "28px", color: "var(--bronze-light)" }}>
+              <div key={val.num} className="ed-editorial-box">
+                <span
+                  style={{
+                    fontFamily: "var(--font-serif)",
+                    fontStyle: "italic",
+                    fontSize: "28px",
+                    color: "var(--rose)",
+                  }}
+                >
                   {val.num}
                 </span>
                 <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "24px", fontWeight: 400, margin: "8px 0 10px" }}>
                   {val.title}
                 </h3>
-                <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.75, color: "var(--ink-on-dark-muted)" }}>
+                <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.75, color: "var(--ink-body)" }}>
                   {val.desc}
                 </p>
               </div>
@@ -2209,14 +2170,12 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
             <span>/</span>
             <span>{t.servicesPage.breadcrumb}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.servicesPage.eyebrow}</span>
+          <span className="ed-eyebrow">{t.servicesPage.eyebrow}</span>
           <h1 className="ed-page-h1">
             {t.servicesPage.titleStart}
             <em>{t.servicesPage.titleEm}</em>
           </h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {t.servicesPage.lead}
-          </p>
+          <p className="ed-lead">{t.servicesPage.lead}</p>
         </div>
       </section>
 
@@ -2265,7 +2224,7 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
                   <div className="ed-card-footer-actions">
                     <button
                       type="button"
-                      className="ed-btn-dark ed-btn-sm"
+                      className="ed-btn-rose ed-btn-sm"
                       style={{ flex: 1 }}
                       onClick={() => onBook(service.name)}
                     >
@@ -2273,7 +2232,7 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
                     </button>
                     <button
                       type="button"
-                      className="ed-btn-outline-dark ed-btn-sm"
+                      className="ed-btn-outline-plum ed-btn-sm"
                       onClick={() => navigate(`/services/${service.slug}`)}
                     >
                       {t.servicesPage.detailsBtn}
@@ -2351,13 +2310,11 @@ function IndividualServicePage({ service, navigate, onBook, t, lang }) {
             <span>/</span>
             <span>{service.name}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">
+          <span className="ed-eyebrow">
             {service.category} · {t.individualService.clinicSub}
           </span>
           <h1 className="ed-page-h1">{service.headline}</h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {service.intro}
-          </p>
+          <p className="ed-lead">{service.intro}</p>
         </div>
       </section>
 
@@ -2415,12 +2372,12 @@ function IndividualServicePage({ service, navigate, onBook, t, lang }) {
               <p>
                 {lang === "ta"
                   ? "சிறந்த அழகு முறை என்பது உங்கள் முக அமைப்பிற்கும் வாழ்க்கை முறைக்கும் முழுமையாகப் பொருந்துவதே ஆகும். பிரௌலிசியஸில், உங்கள் முக அமைப்பை அளவிட்டு, நிறமிகளைப் பரிசோதித்து, உங்கள் ஒப்புதலுக்குப் பின்னரே சிகிச்சையைத் தொடங்குகிறோம்."
-                  : "The ideal technique is the one engineered for your bone structure, skin type, and lifestyle. At Browlicious, we map your design and test pigment shades before a single stroke begins."}
+                  : "The best technique is the one that suits your features, bone structure and lifestyle. At Browlicious, we map your shape, test your pigment shade and only start when you approve the design."}
               </p>
 
               <button
                 type="button"
-                className="ed-btn-gold"
+                className="ed-btn-rose"
                 onClick={() => onBook(service.name)}
               >
                 {t.individualService.bookThisService}
@@ -2432,7 +2389,7 @@ function IndividualServicePage({ service, navigate, onBook, t, lang }) {
               <div className="ed-sidebar-img">
                 <img src={service.image} alt={service.name} />
               </div>
-              <span className="ed-eyebrow ed-eyebrow-gold" style={{ marginBottom: "8px" }}>
+              <span className="ed-eyebrow" style={{ marginBottom: "8px" }}>
                 {service.category}
               </span>
               <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "28px", fontWeight: 400, margin: "0 0 18px" }}>
@@ -2458,7 +2415,7 @@ function IndividualServicePage({ service, navigate, onBook, t, lang }) {
 
               <button
                 type="button"
-                className="ed-btn-gold"
+                className="ed-btn-rose"
                 style={{ width: "100%", marginTop: "22px" }}
                 onClick={() => onBook(service.name)}
               >
@@ -2472,7 +2429,7 @@ function IndividualServicePage({ service, navigate, onBook, t, lang }) {
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="ed-btn-glass"
+                className="ed-btn-outline-plum"
                 style={{ width: "100%", marginTop: "10px" }}
               >
                 <MessageCircle size={14} />
@@ -2503,25 +2460,23 @@ function JourneyAftercarePage({ navigate, onBook, t, lang }) {
             <span>/</span>
             <span>{t.journey.breadcrumb}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.journey.eyebrow}</span>
+          <span className="ed-eyebrow">{t.journey.eyebrow}</span>
           <h1 className="ed-page-h1">
             {t.journey.titleStart}
             <em>{t.journey.titleEm}</em>
           </h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {t.journey.lead}
-          </p>
+          <p className="ed-lead">{t.journey.lead}</p>
         </div>
       </section>
 
       <section className="ed-horizon-section">
         <div className="ed-shell">
-          <div className="ed-horizon-head">
-            <span className="ed-eyebrow">{t.journey.stagesEyebrow}</span>
-            <h2 className="ed-section-title">{t.journey.stagesTitle}</h2>
-            <p className="ed-lead" style={{ color: "var(--ink-body)" }}>
-              {t.journey.stagesDesc}
-            </p>
+          <span className="ed-eyebrow">{t.journey.stagesEyebrow}</span>
+          <h2 className="ed-section-title">{t.journey.stagesTitle}</h2>
+          <p className="ed-lead">{t.journey.stagesDesc}</p>
+
+          <div className="ed-journey-progress-track" aria-hidden="true">
+            <div className="ed-journey-progress-fill" />
           </div>
 
           <div className="ed-horizon-grid">
@@ -2542,7 +2497,7 @@ function JourneyAftercarePage({ navigate, onBook, t, lang }) {
         <div className="ed-shell">
           <span className="ed-eyebrow">{t.journey.aftercareEyebrow}</span>
           <h2 className="ed-section-title">{t.journey.aftercareTitle}</h2>
-          <p className="ed-lead" style={{ color: "var(--ink-body)", marginBottom: "40px" }}>
+          <p className="ed-lead" style={{ marginBottom: "40px" }}>
             {t.journey.aftercareDesc}
           </p>
 
@@ -2561,15 +2516,15 @@ function JourneyAftercarePage({ navigate, onBook, t, lang }) {
                       "செதில்களைக் கிள்ளவோ அல்லது உரிக்கவோ வேண்டாம். அவை இயற்கையாக உதிரட்டும்.",
                     ]
                   : [
-                      "Keep the treated area clean and dry. Gently dab with sterile cotton — never rub.",
-                      "Apply only the ultra-thin layer of medical aftercare balm provided by Browlicious.",
-                      "Avoid makeup, steam rooms, saunas, swimming, and heavy sweating during week one.",
-                      "Avoid direct UV sun exposure; protect healed pigment daily with broad-spectrum SPF.",
-                      "Never pick, scratch, or peel flaking skin — allow pigment to settle naturally.",
+                      "Keep the area clean and dry. Gently dab, never rub.",
+                      "Apply only the thin layer of medical balm we recommend.",
+                      "Skip makeup, steam, saunas, swimming and heavy workouts.",
+                      "Avoid direct sun and tanning. Use SPF once healed.",
+                      "Do not pick, scratch or peel. Let flakes fall off naturally.",
                     ]
                 ).map((item, idx) => (
                   <li key={idx}>
-                    <Check size={16} style={{ color: "var(--bronze)", marginTop: "4px", flexShrink: 0 }} />
+                    <Check size={16} style={{ color: "var(--rose)", marginTop: "4px", flexShrink: 0 }} />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -2621,7 +2576,7 @@ function JourneyAftercarePage({ navigate, onBook, t, lang }) {
             <div className="ed-center-cta">
               <button
                 type="button"
-                className="ed-btn-dark"
+                className="ed-btn-rose"
                 onClick={() => onBook("General Enquiry")}
               >
                 {lang === "ta"
@@ -2638,7 +2593,7 @@ function JourneyAftercarePage({ navigate, onBook, t, lang }) {
 }
 
 /* ==========================================================================
-   PAGE 6: BROWLICIOUS ACADEMY PAGE (FIXED DATA BINDINGS + FAQS)
+   PAGE 6: BROWLICIOUS ACADEMY PAGE
    ========================================================================== */
 function AcademyPage({ navigate, onBook, t, lang }) {
   const [openFaq, setOpenFaq] = useState(0);
@@ -2646,7 +2601,7 @@ function AcademyPage({ navigate, onBook, t, lang }) {
   return (
     <div>
       <section className="ed-page-hero">
-        <GoldenRatioScene variant="compact" />
+        <BeautySilkScene theme="pearl" />
         <div className="ed-shell ed-page-hero-inner">
           <nav className="ed-breadcrumb" aria-label="Breadcrumb">
             <button type="button" onClick={() => navigate("/")}>
@@ -2655,14 +2610,12 @@ function AcademyPage({ navigate, onBook, t, lang }) {
             <span>/</span>
             <span>{t.academy.breadcrumb}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.academy.eyebrow}</span>
+          <span className="ed-eyebrow">{t.academy.eyebrow}</span>
           <h1 className="ed-page-h1">
             {t.academy.titleStart}
             <em>{t.academy.titleEm}</em>
           </h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {t.academy.lead}
-          </p>
+          <p className="ed-lead">{t.academy.lead}</p>
         </div>
       </section>
 
@@ -2685,13 +2638,13 @@ function AcademyPage({ navigate, onBook, t, lang }) {
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="ed-btn-gold"
+                  className="ed-btn-rose"
                 >
                   {t.academy.btnProspectus}
                 </a>
                 <button
                   type="button"
-                  className="ed-btn-outline-dark"
+                  className="ed-btn-outline-plum"
                   onClick={() => onBook("Academy Discovery Call")}
                 >
                   {t.academy.btnDiscovery}
@@ -2700,27 +2653,23 @@ function AcademyPage({ navigate, onBook, t, lang }) {
               </div>
             </div>
 
-            <div className="ed-about-portrait" style={{ height: "440px" }}>
-              <img src={ASSETS.academyImg} alt="Browlicious PMU Academy Chennai Training" />
+            <div className="ed-about-portrait ed-curtain" style={{ height: "430px" }}>
+              <img src={ASSETS.editorialAcademyImg} alt="Browlicious PMU Academy Chennai Training" />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="ed-stats-band ed-on-dark">
+      <section className="ed-brow-guide-band">
         <div className="ed-shell">
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.academy.whyTrainEyebrow}</span>
-          <h2 className="ed-section-title" style={{ color: "#ffffff", marginBottom: "40px" }}>
+          <span className="ed-eyebrow">{t.academy.whyTrainEyebrow}</span>
+          <h2 className="ed-section-title" style={{ marginBottom: "38px" }}>
             {t.academy.coursesTitle}
           </h2>
 
           <div className="ed-cards-grid-3">
             {ACADEMY_COURSES.map((course) => (
-              <Tilt3DCard
-                key={course.slug}
-                className="ed-service-card ed-service-card-dark"
-                maxTilt={4}
-              >
+              <Tilt3DCard key={course.slug} className="ed-service-card" maxTilt={4}>
                 <div className="ed-service-card-media">
                   <img src={course.image} alt={course.name} loading="lazy" />
                   <span className="ed-service-price-chip">{course.level}</span>
@@ -2731,7 +2680,7 @@ function AcademyPage({ navigate, onBook, t, lang }) {
                   <p>{course.target}</p>
 
                   <div className="ed-curriculum-box">
-                    <strong style={{ color: "var(--bronze-glow)" }}>
+                    <strong style={{ color: "var(--plum)" }}>
                       {lang === "ta" ? "பாடத்திட்டம்:" : "Curriculum:"}
                     </strong>{" "}
                     {course.curriculum}
@@ -2740,9 +2689,9 @@ function AcademyPage({ navigate, onBook, t, lang }) {
                   <div className="ed-card-footer-actions">
                     <button
                       type="button"
-                      className="ed-btn-gold ed-btn-sm"
+                      className="ed-btn-rose ed-btn-sm"
                       style={{ width: "100%" }}
-                      onClick={() => onBook(`Academy Course: ${course.name}`)}
+                      onClick={() => onBook(`Course: ${course.name}`)}
                     >
                       {t.academy.applyNow}
                     </button>
@@ -2752,37 +2701,32 @@ function AcademyPage({ navigate, onBook, t, lang }) {
             ))}
           </div>
 
-          <div
-            className="ed-editorial-box ed-editorial-box-dark"
-            style={{ maxWidth: "840px", margin: "64px auto 0" }}
-          >
+          <div className="ed-editorial-box" style={{ maxWidth: "840px", margin: "64px auto 0" }}>
             <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "28px", fontWeight: 400, margin: "0 0 12px" }}>
               {t.academy.isForMeTitle}
             </h3>
-            <p style={{ margin: "0 0 28px", fontSize: "15px", lineHeight: 1.75, color: "var(--ink-on-dark-muted)" }}>
+            <p style={{ margin: "0 0 28px", fontSize: "15px", lineHeight: 1.75, color: "var(--ink-body)" }}>
               {t.academy.isForMeDesc}
             </p>
 
-            <div className="ed-faq-dark">
-              {ACADEMY_FAQS.map((faq, idx) => (
-                <div key={faq.q} className="ed-faq-item">
-                  <button
-                    type="button"
-                    className="ed-faq-trigger"
-                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
-                    aria-expanded={openFaq === idx}
-                  >
-                    <span>{faq.q}</span>
-                    <span className="ed-faq-icon">{openFaq === idx ? "−" : "+"}</span>
-                  </button>
-                  {openFaq === idx && (
-                    <div className="ed-faq-body">
-                      <p style={{ margin: 0 }}>{faq.a}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+            {ACADEMY_FAQS.map((faq, idx) => (
+              <div key={faq.q} className="ed-faq-item">
+                <button
+                  type="button"
+                  className="ed-faq-trigger"
+                  onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                  aria-expanded={openFaq === idx}
+                >
+                  <span>{faq.q}</span>
+                  <span className="ed-faq-icon">{openFaq === idx ? "−" : "+"}</span>
+                </button>
+                {openFaq === idx && (
+                  <div className="ed-faq-body">
+                    <p style={{ margin: 0 }}>{faq.a}</p>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -2791,7 +2735,7 @@ function AcademyPage({ navigate, onBook, t, lang }) {
 }
 
 /* ==========================================================================
-   PAGE 7: CLIENT TRANSFORMATIONS & RESULTS PAGE (/testimonials)
+   PAGE 7: CLIENT TRANSFORMATIONS PAGE (/testimonials)
    ========================================================================== */
 function TestimonialsPage({
   navigate,
@@ -2814,12 +2758,12 @@ function TestimonialsPage({
         ? {
             before: ASSETS.testimonialEyelinerBeforeImg,
             after: ASSETS.testimonialEyelinerCloseupImg,
-            label: "Permanent Lash-Line Eyeliner",
+            label: "Permanent Eyeliner",
           }
         : {
             before: ASSETS.browsImg,
             after: ASSETS.testimonialBrowsResultImg,
-            label: "Microblading & Combination Brows",
+            label: "Natural Hair-Stroke Microblading",
           };
 
   return (
@@ -2833,82 +2777,71 @@ function TestimonialsPage({
             <span>/</span>
             <span>{lang === "ta" ? "வாடிக்கையாளர் மாற்றங்கள்" : "Transformations"}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.beforeAfter.eyebrow}</span>
-          <h1 className="ed-page-h1">
-            {lang === "ta" ? (
-              <>
-                உண்மையான <em>குணமடைந்த அழகு.</em>
-              </>
-            ) : (
-              <>
-                Real Chennai clients, <em>healed perfection.</em>
-              </>
-            )}
-          </h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {t.beforeAfter.desc}
-          </p>
+          <span className="ed-eyebrow">{t.beforeAfter.eyebrow}</span>
+          <h1 className="ed-page-h1">{t.beforeAfter.title}</h1>
+          <p className="ed-lead">{t.beforeAfter.desc}</p>
         </div>
       </section>
 
-      <section className="ed-transformations-band ed-on-dark">
-        <div className="ed-shell">
-          <div className="ed-ba-layout">
-            <div>
-              <span className="ed-eyebrow ed-eyebrow-gold">
-                {lang === "ta" ? "நேரடி ஒப்பீடு" : "Interactive Comparison"}
-              </span>
-              <h2 className="ed-section-title" style={{ color: "#ffffff" }}>
-                {t.beforeAfter.title}
-              </h2>
-              <div className="ed-filter-bar">
-                {[
-                  { key: "Brows", label: t.beforeAfter.tabBrows },
-                  { key: "Lips", label: t.beforeAfter.tabLips },
-                  { key: "Eyeliner", label: t.beforeAfter.tabEyeliner },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    className={`ed-filter-pill ed-filter-pill-dark ${
-                      activeBaTab === tab.key ? "active" : ""
-                    }`}
-                    onClick={() => {
-                      setActiveBaTab(tab.key);
-                      setBaPosition(50);
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+      <section className="ed-velvet-stage ed-on-dark">
+        <BeautySilkScene theme="velvet" />
+        <div className="ed-velvet-inner ed-transformations-band">
+          <div className="ed-shell">
+            <div className="ed-ba-layout">
+              <div>
+                <span className="ed-eyebrow ed-eyebrow-light">
+                  {lang === "ta" ? "நேரடி ஒப்பீடு" : "Real Healed Results"}
+                </span>
+                <h2 className="ed-section-title">{t.beforeAfter.title}</h2>
+                <div className="ed-filter-bar">
+                  {[
+                    { key: "Brows", label: t.beforeAfter.tabBrows },
+                    { key: "Lips", label: t.beforeAfter.tabLips },
+                    { key: "Eyeliner", label: t.beforeAfter.tabEyeliner },
+                  ].map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      className={`ed-filter-pill ed-filter-pill-dark ${
+                        activeBaTab === tab.key ? "active" : ""
+                      }`}
+                      onClick={() => {
+                        setActiveBaTab(tab.key);
+                        setBaPosition(50);
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="ed-btn-rose"
+                  onClick={() => onBook("Free Consultation")}
+                >
+                  {t.hero.btnConsultation}
+                  <ArrowUpRight size={15} />
+                </button>
               </div>
-              <button
-                type="button"
-                className="ed-btn-gold"
-                onClick={() => onBook("Free Consultation")}
-              >
-                {t.hero.btnConsultation}
-                <ArrowUpRight size={15} />
-              </button>
+
+              <BeforeAfterCompare
+                beforeImg={baSlide.before}
+                afterImg={baSlide.after}
+                labelBefore={t.beforeAfter.labelBefore}
+                labelAfter={t.beforeAfter.labelAfter}
+                caption={`${baSlide.label} · ${t.beforeAfter.caption}`}
+                position={baPosition}
+                onChangePosition={setBaPosition}
+              />
             </div>
 
-            <BeforeAfterCompare
-              beforeImg={baSlide.before}
-              afterImg={baSlide.after}
-              labelBefore={t.beforeAfter.labelBefore}
-              labelAfter={t.beforeAfter.labelAfter}
-              caption={`${baSlide.label} · ${t.beforeAfter.caption}`}
-              position={baPosition}
-              onChangePosition={setBaPosition}
+            <PolaroidDeck
+              stories={TRANSFORMATION_STORIES}
+              lang={lang}
+              onInspectService={(slug) => navigate(`/services/${slug}`)}
+              onBook={(treatment) => onBook(treatment)}
             />
           </div>
-
-          <PolaroidDeck
-            stories={TRANSFORMATION_STORIES}
-            lang={lang}
-            onInspectService={(slug) => navigate(`/services/${slug}`)}
-            onBook={(treatment) => onBook(treatment)}
-          />
         </div>
       </section>
     </div>
@@ -2916,7 +2849,7 @@ function TestimonialsPage({
 }
 
 /* ==========================================================================
-   PAGE 8: BLOG & EDITORIAL JOURNAL PAGE (FIXED 12-WEEK TABLE FIELDS)
+   PAGE 8: BLOG & EDITORIAL JOURNAL PAGE
    ========================================================================== */
 function BlogPage({ navigate, onBook, t, lang }) {
   const [activeArticle, setActiveArticle] = useState(1);
@@ -2932,14 +2865,12 @@ function BlogPage({ navigate, onBook, t, lang }) {
             <span>/</span>
             <span>{t.blogPage.breadcrumb}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.blogPage.eyebrow}</span>
+          <span className="ed-eyebrow">{t.blogPage.eyebrow}</span>
           <h1 className="ed-page-h1">
             {t.blogPage.titleStart}
             <em>{t.blogPage.titleEm}</em>
           </h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {t.blogPage.lead}
-          </p>
+          <p className="ed-lead">{t.blogPage.lead}</p>
         </div>
       </section>
 
@@ -2981,40 +2912,39 @@ function BlogPage({ navigate, onBook, t, lang }) {
               <h1>Microblading vs Ombre vs Combination Brows</h1>
 
               <div className="ed-highlight-callout">
-                <strong>Summary:</strong> Compare microblading, ombre powder, and combination brows
-                by skin type, healed finish, and longevity before your consultation.
+                <strong>Meta Description:</strong> Not sure which PMU brow technique to choose?
+                Compare microblading, ombre and combination brows by skin type, look and longevity.
               </div>
 
               <p>
                 Choosing a brow technique can feel like choosing between three languages you do not
-                speak. Here is our clear, clinical breakdown for Chennai skin types and climate.
+                speak. Here is the plain-English version.
               </p>
 
               <h2>1. Microblading</h2>
               <p>
-                Microblading creates ultra-fine, hair-like strokes with a sterile handheld blade. It
-                is ideal for normal to dry skin and yields the most natural, bare-skin texture.
-                Longevity is typically 12 to 18 months.
+                Microblading creates fine, hair-like strokes with a handheld blade. It is ideal for
+                normal to dry skin and gives the most natural, subtle look. Longevity is typically
+                12 to 18 months.
               </p>
 
               <h2>2. Ombre / Powder Brows</h2>
               <p>
-                Applied with a digital PMU machine in airy pixelated layers, ombre brows heal like
-                softly brushed brow powder. Excellent for oily, combination, and mature skin types,
-                lasting 18 to 36 months.
+                Applied with a digital machine in soft pixelated layers, ombre brows look like
+                softly filled brow powder. Excellent for oily and mature skin types. Lasts 2 to 3
+                years.
               </p>
 
               <h2>3. Combination Brows</h2>
               <p>
-                Delicate hair strokes at the front paired with velvet powder shading through the
-                arch and tail — our most requested universal technique for natural fullness and
-                enduring symmetry.
+                Hair strokes at the front with soft shading through the body and tail. The most
+                versatile technique for clients wanting natural definition with density.
               </p>
 
               <div style={{ marginTop: "32px" }}>
                 <button
                   type="button"
-                  className="ed-btn-dark"
+                  className="ed-btn-rose"
                   onClick={() => onBook("Brow Consultation")}
                 >
                   {t.hero.btnConsultation}
@@ -3030,39 +2960,38 @@ function BlogPage({ navigate, onBook, t, lang }) {
                 <span className="ed-article-badge">
                   {lang === "ta" ? "தொழில் வழிகாட்டி" : "Career Guide"}
                 </span>
-                <span>By Durga · Browlicious Academy</span>
+                <span>By Durga · Browlicious Chennai</span>
               </div>
 
               <h1>How to Become a PMU Artist in Chennai: Step-by-Step</h1>
 
               <p>
-                Permanent makeup is one of the fastest-growing luxury aesthetics careers in India.
-                Here is Master Durga&apos;s grounded roadmap to building a safe, respected practice.
+                Permanent makeup is one of the fastest-growing aesthetics careers in India. Here is
+                Durga&apos;s realistic roadmap to entering the industry safely and successfully.
               </p>
 
-              <h2>Step 1: Master Clinical Hygiene &amp; Skin Anatomy</h2>
+              <h2>Step 1: Build Foundational Bloodborne Pathogen Knowledge</h2>
               <p>
-                Bloodborne pathogen safety, sterile barrier protocol, needle depth control, and
-                ethical client screening always come before drawing your first hair stroke.
+                Clinical hygiene, sterilization, cross-contamination prevention and medical
+                consultation ethics come before drawing hair strokes.
               </p>
 
-              <h2>Step 2: Train on Live Human Models Under Supervision</h2>
+              <h2>Step 2: Train with Live Models Under Direct Supervision</h2>
               <p>
-                Latex pads teach hand motion, but real skin teaches elasticity, undertone response,
-                and pressure. At Browlicious Academy, every student trains on live models directly
-                beside senior artists.
+                Latex skin practice is only the first step. Browlicious Academy ensures every
+                student works on verified live human models under the direct eye of master artists.
               </p>
 
-              <h2>Step 3: Invest in REACH-Compliant Medical Pigments</h2>
+              <h2>Step 3: Invest in High-Grade Medical Pigments &amp; Needles</h2>
               <p>
-                Understanding pigment chemistry and Fitzpatrick skin undertones ensures your work
-                heals soft and true without shifting grey, orange, or blue.
+                Cheap pigments turn orange or blue. We teach pigment chemistry, undertone matching
+                and EU-compliant pigment selection.
               </p>
 
               <div style={{ marginTop: "32px" }}>
                 <button
                   type="button"
-                  className="ed-btn-dark"
+                  className="ed-btn-rose"
                   onClick={() => onBook("Academy Discovery Call")}
                 >
                   {t.academy.btnDiscovery}
@@ -3074,18 +3003,18 @@ function BlogPage({ navigate, onBook, t, lang }) {
 
           {activeArticle === 3 && (
             <div style={{ maxWidth: "1000px", marginInline: "auto" }}>
-              <span className="ed-eyebrow">Editorial Calendar</span>
+              <span className="ed-eyebrow">Local SEO Strategy</span>
               <h2 className="ed-section-title" style={{ fontSize: "34px", marginBottom: "20px" }}>
-                12-Week PMU Knowledge Roadmap
+                12-Week Blog Editorial Calendar
               </h2>
               <div className="ed-table-wrap">
                 <table className="ed-table">
                   <thead>
                     <tr>
                       <th>Week</th>
-                      <th>Article Topic</th>
-                      <th>Focus Keyword</th>
-                      <th>Reader</th>
+                      <th>Topic</th>
+                      <th>Target Chennai Keyword</th>
+                      <th>Audience</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -3115,7 +3044,7 @@ function BlogPage({ navigate, onBook, t, lang }) {
 }
 
 /* ==========================================================================
-   PAGE 9: CONTACT & PRIVATE BOOKING PAGE
+   PAGE 9: CONTACT PAGE
    ========================================================================== */
 function ContactPage({ navigate, t, lang }) {
   const [formData, setFormData] = useState({
@@ -3174,22 +3103,20 @@ function ContactPage({ navigate, t, lang }) {
             <span>/</span>
             <span>{t.contact.breadcrumb}</span>
           </nav>
-          <span className="ed-eyebrow ed-eyebrow-gold">{t.contact.eyebrow}</span>
+          <span className="ed-eyebrow">{t.contact.eyebrow}</span>
           <h1 className="ed-page-h1">
             {t.contact.titleStart}
             <em>{t.contact.titleEm}</em>
           </h1>
-          <p className="ed-lead" style={{ color: "var(--ink-on-dark-muted)" }}>
-            {t.contact.lead}
-          </p>
+          <p className="ed-lead">{t.contact.lead}</p>
         </div>
       </section>
 
       <section className="ed-alabaster-band">
         <div className="ed-shell">
           <div className="ed-split-2">
-            <div className="ed-editorial-box ed-editorial-box-dark">
-              <span className="ed-eyebrow ed-eyebrow-gold">{t.contact.directEyebrow}</span>
+            <div className="ed-editorial-box ed-editorial-box-plum">
+              <span className="ed-eyebrow ed-eyebrow-light">{t.contact.directEyebrow}</span>
               <h2
                 style={{
                   fontFamily: "var(--font-serif)",
@@ -3203,7 +3130,7 @@ function ContactPage({ navigate, t, lang }) {
 
               <div style={{ display: "grid", gap: "22px" }}>
                 <div style={{ display: "flex", gap: "14px" }}>
-                  <MapPin size={18} style={{ color: "var(--bronze-light)", flexShrink: 0, marginTop: "3px" }} />
+                  <MapPin size={18} style={{ color: "var(--rose-soft)", flexShrink: 0, marginTop: "3px" }} />
                   <div>
                     <strong style={{ display: "block", marginBottom: "4px" }}>
                       Browlicious PMU Clinic · Chennai
@@ -3215,7 +3142,7 @@ function ContactPage({ navigate, t, lang }) {
                       href={CLINIC_INFO.mapUrl}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ color: "var(--bronze-light)", fontSize: "12px", fontWeight: 700 }}
+                      style={{ color: "var(--rose-soft)", fontSize: "12px", fontWeight: 700 }}
                     >
                       {t.contact.mapsLink}
                     </a>
@@ -3223,7 +3150,7 @@ function ContactPage({ navigate, t, lang }) {
                 </div>
 
                 <div style={{ display: "flex", gap: "14px" }}>
-                  <Phone size={18} style={{ color: "var(--bronze-light)", flexShrink: 0, marginTop: "3px" }} />
+                  <Phone size={18} style={{ color: "var(--rose-soft)", flexShrink: 0, marginTop: "3px" }} />
                   <div>
                     <strong style={{ display: "block", marginBottom: "4px" }}>
                       Phone &amp; WhatsApp
@@ -3237,7 +3164,7 @@ function ContactPage({ navigate, t, lang }) {
                       href={CLINIC_INFO.whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ color: "var(--bronze-light)", fontSize: "12px", fontWeight: 700 }}
+                      style={{ color: "var(--rose-soft)", fontSize: "12px", fontWeight: 700 }}
                     >
                       {t.contact.waLink}
                     </a>
@@ -3245,7 +3172,7 @@ function ContactPage({ navigate, t, lang }) {
                 </div>
 
                 <div style={{ display: "flex", gap: "14px" }}>
-                  <Mail size={18} style={{ color: "var(--bronze-light)", flexShrink: 0, marginTop: "3px" }} />
+                  <Mail size={18} style={{ color: "var(--rose-soft)", flexShrink: 0, marginTop: "3px" }} />
                   <div>
                     <strong style={{ display: "block", marginBottom: "4px" }}>Email</strong>
                     <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-on-dark-muted)" }}>
@@ -3255,7 +3182,7 @@ function ContactPage({ navigate, t, lang }) {
                 </div>
 
                 <div style={{ display: "flex", gap: "14px" }}>
-                  <Clock size={18} style={{ color: "var(--bronze-light)", flexShrink: 0, marginTop: "3px" }} />
+                  <Clock size={18} style={{ color: "var(--rose-soft)", flexShrink: 0, marginTop: "3px" }} />
                   <div>
                     <strong style={{ display: "block", marginBottom: "4px" }}>Hours</strong>
                     <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-on-dark-muted)" }}>
@@ -3293,8 +3220,8 @@ function ContactPage({ navigate, t, lang }) {
                       width: "54px",
                       height: "54px",
                       borderRadius: "50%",
-                      background: "var(--obsidian)",
-                      color: "var(--bronze-light)",
+                      background: "var(--rose)",
+                      color: "#ffffff",
                       display: "grid",
                       placeItems: "center",
                       margin: "0 auto 14px",
@@ -3423,7 +3350,7 @@ function ContactPage({ navigate, t, lang }) {
                     </label>
                   </div>
 
-                  <button type="submit" className="ed-btn-gold" style={{ width: "100%" }}>
+                  <button type="submit" className="ed-btn-rose" style={{ width: "100%" }}>
                     {t.contact.btnSubmit}
                   </button>
                 </form>
