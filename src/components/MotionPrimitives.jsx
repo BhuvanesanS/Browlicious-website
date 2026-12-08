@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,13 +22,13 @@ export function useLenisScroll(locked) {
     if (prefersReducedMotion) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.18,
+      duration: 1.12,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.92,
-      touchMultiplier: 1.35,
+      wheelMultiplier: 0.94,
+      touchMultiplier: 1.45,
     });
 
     lenisRef.current = lenis;
@@ -59,13 +59,15 @@ export function useLenisScroll(locked) {
 
 /**
  * useEditorialReveal
- * Orchestrates rich beauty-magazine GSAP ScrollTrigger animations:
- * - `.ed-reveal`: smooth upward editorial glide
- * - `.ed-curtain`: silk clip-path image curtain unveil + gentle zoom settle
- * - `.ed-parallax-img`: continuous scrubbed scroll parallax inside frames
- * - `.ed-count`: animated stat counter on scroll entry
- * - `.ed-journey-progress-fill`: scroll-scrubbed 7-step timeline line draw
- * - `.ed-hero-float`: scroll-linked hero frame parallax lift
+ * Top-notch Mobile & Desktop GSAP ScrollTrigger choreography:
+ * 1. `.ed-hero-morph`: Full-bleed hero smoothly morphs rounded corners & gentle scale on scroll
+ * 2. `.ed-reveal`: Crisp upward editorial entrance
+ * 3. `.ed-scroll-card`: 3D perspective depth lift (rotateX + translateY + scale) on mobile & desktop scroll
+ * 4. `.ed-curtain`: Silk clip-path photography unveil + inner zoom settle
+ * 5. `.ed-collage-back` / `.ed-collage-front`: Opposing dual-speed parallax for staggered photo collage
+ * 6. `.ed-parallax-img`: Continuous scrubbed parallax inside overflow frames
+ * 7. `.ed-journey-progress-fill`: Live scroll-scrubbed royal dark-pink timeline fill across 7 steps
+ * 8. `.ed-count`: Snappy guaranteed-final-value counters (never stalls mid-count)
  */
 export function useEditorialReveal(containerRef, routeKey) {
   useEffect(() => {
@@ -80,41 +82,93 @@ export function useEditorialReveal(containerRef, routeKey) {
     if (prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      // 1. Smooth editorial block reveals
+      // 1. Hero Scroll-Morph (smooth rounded-edge cinematic morph with zero broken text contrast)
+      const heroMorph = el.querySelector(".ed-hero-morph");
+      const heroBgImg = el.querySelector(".ed-hero-bg-img");
+      if (heroMorph) {
+        gsap.to(heroMorph, {
+          scale: 0.955,
+          borderRadius: "28px",
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroMorph,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.9,
+          },
+        });
+      }
+      if (heroBgImg && heroMorph) {
+        gsap.to(heroBgImg, {
+          yPercent: 14,
+          scale: 1.09,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroMorph,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.9,
+          },
+        });
+      }
+
+      // 2. Smooth editorial block reveals
       el.querySelectorAll(".ed-reveal").forEach((node) => {
         gsap.fromTo(
           node,
-          { y: 36, opacity: 0 },
+          { y: 34, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.85,
+            duration: 0.78,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: node,
-              start: "top 88%",
+              start: "top 90%",
               once: true,
             },
           },
         );
       });
 
-      // 2. Silk clip-path curtain unveils for photography
+      // 3. 3D perspective card lifts (stunning tactile depth on mobile & desktop scroll!)
+      el.querySelectorAll(".ed-scroll-card").forEach((card, idx) => {
+        gsap.fromTo(
+          card,
+          { y: 42, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.72,
+            delay: (idx % 4) * 0.05,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 91%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      // 4. Silk clip-path curtain unveils for editorial imagery
       el.querySelectorAll(".ed-curtain").forEach((frame) => {
         const img = frame.querySelector("img");
         gsap.fromTo(
           frame,
-          { clipPath: "inset(10% 0% 0% 0% round 16px)", opacity: 0.35 },
+          { clipPath: "inset(8% 0% 0% 0% round 18px)", opacity: 0.35 },
           {
-            clipPath: "inset(0% 0% 0% 0% round 16px)",
+            clipPath: "inset(0% 0% 0% 0% round 18px)",
             opacity: 1,
-            duration: 1.05,
+            duration: 0.95,
             ease: "power3.out",
             clearProps: "clipPath,opacity",
             scrollTrigger: {
               trigger: frame,
-              start: "top 86%",
+              start: "top 88%",
               once: true,
             },
           },
@@ -122,15 +176,15 @@ export function useEditorialReveal(containerRef, routeKey) {
         if (img) {
           gsap.fromTo(
             img,
-            { scale: 1.12 },
+            { scale: 1.1 },
             {
               scale: 1,
-              duration: 1.25,
+              duration: 1.15,
               ease: "power2.out",
               clearProps: "transform",
               scrollTrigger: {
                 trigger: frame,
-                start: "top 86%",
+                start: "top 88%",
                 once: true,
               },
             },
@@ -138,41 +192,62 @@ export function useEditorialReveal(containerRef, routeKey) {
         }
       });
 
-      // 3. Continuous scrubbed scroll parallax on feature photographs
+      // 5. Opposing dual-speed parallax on layered staggered collage (Desktop & Mobile!)
+      const collageStage = el.querySelector(".ed-layered-collage");
+      const collageBack = el.querySelector(".ed-collage-back");
+      const collageFront = el.querySelector(".ed-collage-front");
+      if (collageStage && collageBack) {
+        gsap.fromTo(
+          collageBack,
+          { yPercent: -5 },
+          {
+            yPercent: 6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: collageStage,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1,
+            },
+          },
+        );
+      }
+      if (collageStage && collageFront) {
+        gsap.fromTo(
+          collageFront,
+          { yPercent: 12 },
+          {
+            yPercent: -10,
+            ease: "none",
+            scrollTrigger: {
+              trigger: collageStage,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1,
+            },
+          },
+        );
+      }
+
+      // 6. Continuous scrubbed parallax
       el.querySelectorAll(".ed-parallax-img").forEach((img) => {
         gsap.fromTo(
           img,
-          { yPercent: -6 },
+          { yPercent: -7 },
           {
-            yPercent: 6,
+            yPercent: 7,
             ease: "none",
             scrollTrigger: {
               trigger: img.parentElement || img,
               start: "top bottom",
               end: "bottom top",
-              scrub: 1.1,
+              scrub: 1.05,
             },
           },
         );
       });
 
-      // 4. Hero frame scroll depth glide
-      const heroFloat = el.querySelector(".ed-hero-float");
-      const heroSec = el.querySelector(".ed-hero");
-      if (heroFloat && heroSec) {
-        gsap.to(heroFloat, {
-          y: -38,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroSec,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-      }
-
-      // 5. Scroll-scrubbed timeline progress fill in 7-step journey
+      // 7. Live scroll-scrubbed progress bar across 7-Step PMU Journey
       const progressBar = el.querySelector(".ed-journey-progress-fill");
       const journeyWrap = el.querySelector(".ed-horizon-section");
       if (progressBar && journeyWrap) {
@@ -184,32 +259,34 @@ export function useEditorialReveal(containerRef, routeKey) {
             ease: "none",
             scrollTrigger: {
               trigger: journeyWrap,
-              start: "top 72%",
-              end: "bottom 75%",
-              scrub: 0.8,
+              start: "top 75%",
+              end: "bottom 72%",
+              scrub: 0.7,
             },
           },
         );
       }
 
-      // 6. Animated numerical counters on scroll
+      // 8. Snappy animated counters with guaranteed exact final output
       el.querySelectorAll(".ed-count").forEach((node) => {
         const target = Number(node.getAttribute("data-target") || 0);
         const suffix = node.getAttribute("data-suffix") || "";
         if (!target) return;
-        const counter = { val: 0 };
+        const counter = { val: Math.round(target * 0.25) };
         gsap.to(counter, {
           val: target,
-          duration: 1.45,
+          duration: 1.05,
           ease: "power2.out",
           scrollTrigger: {
             trigger: node,
-            start: "top 90%",
+            start: "top 92%",
             once: true,
           },
           onUpdate: () => {
-            const rounded = Math.round(counter.val);
-            node.textContent = `${rounded.toLocaleString("en-IN")}${suffix}`;
+            node.textContent = `${Math.round(counter.val).toLocaleString("en-IN")}${suffix}`;
+          },
+          onComplete: () => {
+            node.textContent = `${target.toLocaleString("en-IN")}${suffix}`;
           },
         });
       });
@@ -217,7 +294,7 @@ export function useEditorialReveal(containerRef, routeKey) {
 
     const refreshTimer = window.setTimeout(() => {
       ScrollTrigger.refresh();
-    }, 150);
+    }, 160);
 
     return () => {
       window.clearTimeout(refreshTimer);
@@ -228,7 +305,7 @@ export function useEditorialReveal(containerRef, routeKey) {
 
 /**
  * Tilt3DCard
- * Perspective 3D luxury card with silky rose-pearl specular sheen on pointer hover.
+ * Perspective 3D luxury card with silky specular sheen on pointer hover.
  */
 export function Tilt3DCard({
   children,
@@ -281,8 +358,34 @@ export function Tilt3DCard({
 }
 
 /**
+ * ReserveOrbitBadge
+ * Animated dashed-orbit circular CTA badge (signature couture reservation seal).
+ */
+export function ReserveOrbitBadge({
+  eyebrow = "RESERVE NOW",
+  label = "Free Consult",
+  onClick,
+}) {
+  return (
+    <button
+      type="button"
+      className="reserve-orbit-btn"
+      onClick={onClick}
+      aria-label={`${eyebrow} ${label}`}
+    >
+      <span className="reserve-orbit-dashed" aria-hidden="true" />
+      <span className="reserve-orbit-inner">
+        <span className="reserve-orbit-eyebrow">{eyebrow}</span>
+        <strong className="reserve-orbit-label">{label}</strong>
+        <ArrowUpRight size={18} strokeWidth={1.8} />
+      </span>
+    </button>
+  );
+}
+
+/**
  * CircularEmblem
- * Rotating luxury circular couture seal on soft blush-pearl glass.
+ * Rotating luxury circular couture seal.
  */
 export function CircularEmblem({
   text = "BROWLICIOUS • PMU CLINIC & ACADEMY • ",
@@ -314,11 +417,11 @@ export function CircularEmblem({
           cy="70"
           r="66"
           fill="none"
-          stroke="rgba(216, 86, 135, 0.38)"
+          stroke="rgba(255, 214, 230, 0.55)"
           strokeWidth="1"
         />
         <text
-          fill="#280d1e"
+          fill="#ffffff"
           fontSize="7.4"
           fontWeight="700"
           letterSpacing="2.2"
@@ -338,7 +441,7 @@ export function CircularEmblem({
 
 /**
  * ScrollProgressLine
- * Hairline couture rose-gold progress bar along top edge.
+ * Hairline royal dark-pink reading progress bar.
  */
 export function ScrollProgressLine() {
   const barRef = useRef(null);
@@ -369,7 +472,7 @@ export function ScrollProgressLine() {
 
 /**
  * PolaroidDeck
- * Interactive fanned 3D Polaroid client stories deck.
+ * Interactive fanned 3D Polaroid client stories deck (touch-swipe + tap friendly).
  */
 export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -390,7 +493,7 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
           const depthIndex = Math.min(offset, 4);
           const rot = rotations[depthIndex] || 0;
           const shiftX =
-            offset === 0 ? 0 : offset % 2 === 1 ? -depthIndex * 18 : depthIndex * 18;
+            offset === 0 ? 0 : offset % 2 === 1 ? -depthIndex * 16 : depthIndex * 16;
           const shiftY = depthIndex * 8;
           const scale = 1 - depthIndex * 0.045;
           const zIndex = total - offset;
@@ -502,7 +605,7 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
 
 /**
  * BeforeAfterCompare
- * Precision interactive healed-result drag comparator with smooth pointer + keyboard support.
+ * Precision interactive healed-result drag comparator with smooth pointer + touch + keyboard support.
  */
 export function BeforeAfterCompare({
   beforeImg,

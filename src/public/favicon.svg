@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="pink" x1="8" y1="6" x2="57" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#d85687"/><stop offset="1" stop-color="#ed8eae"/></linearGradient></defs>
-  <rect width="64" height="64" rx="22" fill="url(#pink)"/>
-  <circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-opacity=".52" stroke-width="2"/>
-  <text x="32" y="43" fill="#fff" font-family="Georgia,serif" font-size="38" text-anchor="middle">B</text>
+  <defs>
+    <linearGradient id="darkpink" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c2185b"/>
+      <stop offset="0.55" stop-color="#9b1147"/>
+      <stop offset="1" stop-color="#65092d"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="20" fill="url(#darkpink)"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#ffd4e4" stroke-opacity=".55" stroke-width="1.6"/>
+  <text x="32" y="43" fill="#fff" font-family="Georgia,serif" font-size="37" text-anchor="middle">B</text>
 </svg>

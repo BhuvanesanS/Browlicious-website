@@ -13,19 +13,19 @@ const SILK_VERTEX_SHADER = `
     vUv = uv;
     vec3 pos = position;
 
-    float wave1 = sin(pos.x * 0.48 + uTime * 0.44 + uPointer.x * 0.85) * 0.46;
-    float wave2 = cos(pos.y * 0.58 - uTime * 0.36 + uPointer.y * 0.65) * 0.38;
-    float wave3 = sin((pos.x * 0.35 - pos.y * 0.44) + uTime * 0.3 + uScroll * 1.5) * 0.32;
-    float drape = sin(pos.x * 1.05 + pos.y * 0.55 + uTime * 0.24) * 0.14;
+    float wave1 = sin(pos.x * 0.48 + uTime * 0.45 + uPointer.x * 0.85) * 0.46;
+    float wave2 = cos(pos.y * 0.56 - uTime * 0.36 + uPointer.y * 0.65) * 0.38;
+    float wave3 = sin((pos.x * 0.34 - pos.y * 0.42) + uTime * 0.32 + uScroll * 1.5) * 0.32;
+    float drape = sin(pos.x * 1.05 + pos.y * 0.52 + uTime * 0.25) * 0.14;
 
     float elevation = wave1 + wave2 + wave3 + drape;
     pos.z += elevation;
     vElevation = elevation;
 
-    float dx = cos(pos.x * 0.48 + uTime * 0.44 + uPointer.x * 0.85) * 0.22
-             + cos((pos.x * 0.35 - pos.y * 0.44) + uTime * 0.3 + uScroll * 1.5) * 0.11;
-    float dy = -sin(pos.y * 0.58 - uTime * 0.36 + uPointer.y * 0.65) * 0.22
-             - cos((pos.x * 0.35 - pos.y * 0.44) + uTime * 0.3 + uScroll * 1.5) * 0.14;
+    float dx = cos(pos.x * 0.48 + uTime * 0.45 + uPointer.x * 0.85) * 0.22
+             + cos((pos.x * 0.34 - pos.y * 0.42) + uTime * 0.32 + uScroll * 1.5) * 0.11;
+    float dy = -sin(pos.y * 0.56 - uTime * 0.36 + uPointer.y * 0.65) * 0.22
+             - cos((pos.x * 0.34 - pos.y * 0.42) + uTime * 0.32 + uScroll * 1.5) * 0.14;
     vNormalDir = normalize(vec3(-dx, -dy, 1.0));
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -47,12 +47,12 @@ const SILK_FRAGMENT_SHADER = `
     vec3 rimDir = normalize(vec3(-0.55, -0.28, 0.72));
 
     float diff = clamp(dot(vNormalDir, lightDir) * 0.5 + 0.5, 0.0, 1.0);
-    float spec = pow(clamp(dot(vNormalDir, normalize(lightDir + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 12.0);
+    float spec = pow(clamp(dot(vNormalDir, normalize(lightDir + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 14.0);
     float rim = pow(clamp(dot(vNormalDir, rimDir), 0.0, 1.0), 2.8);
 
-    float mixA = smoothstep(-0.8, 0.85, vElevation + (vUv.x - 0.45) * 0.32);
+    float mixA = smoothstep(-0.8, 0.85, vElevation + (vUv.x - 0.45) * 0.34);
     vec3 col = mix(uColorBase, uColorMid, mixA);
-    col = mix(col, uColorAccent, smoothstep(0.32, 0.94, diff) * 0.42 + rim * 0.26);
+    col = mix(col, uColorAccent, smoothstep(0.32, 0.94, diff) * 0.48 + rim * 0.28);
     col += uColorSheen * spec * 0.42;
 
     gl_FragColor = vec4(col, uOpacity);
@@ -61,12 +61,12 @@ const SILK_FRAGMENT_SHADER = `
 
 /**
  * BeautySilkScene
- * Pure haute-couture liquid silk & translucent pearl 3D WebGL backdrop:
- * - Billowing GLSL liquid pearl-blush / velvet-plum satin waves reacting to cursor & scroll
- * - Soft luminous peripheral translucent pearls & rose-quartz glass orbs (never crossing copy)
- * - Zero dark reflections, zero tech rings, zero text interference on desktop or mobile
+ * Real-time Three.js GLSL Liquid Dark-Pink / Crimson-Velvet & Pearl Satin Silk WebGL backdrop.
+ * - Zero tech rings, zero text-overlapping shapes
+ * - Supports "crimson" (deep dark-pink luxury stage) and "pearl" (rich rose-blush light stage)
+ * - Automatic offscreen/hidden GPU pause & complete disposal on unmount
  */
-export function BeautySilkScene({ theme = "pearl", className = "" }) {
+export function BeautySilkScene({ theme = "crimson", className = "" }) {
   const containerRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
@@ -96,7 +96,7 @@ export function BeautySilkScene({ theme = "pearl", className = "" }) {
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = theme === "velvet" ? 1.15 : 1.06;
+    renderer.toneMappingExposure = 1.12;
     renderer.setClearColor(0x000000, 0);
 
     const canvas = renderer.domElement;
@@ -120,42 +120,36 @@ export function BeautySilkScene({ theme = "pearl", className = "" }) {
       return m;
     };
 
-    const isVelvet = theme === "velvet";
+    const isDark = theme === "crimson" || theme === "velvet";
 
-    // High-key beauty studio lighting (soft warm blush everywhere, zero black undersides)
     const hemi = new THREE.HemisphereLight(
-      0xffffff,
-      isVelvet ? 0x4b1a39 : 0xfce0ec,
-      isVelvet ? 1.25 : 2.1,
+      0xffe8f1,
+      isDark ? 0x2a0818 : 0xf4c4d8,
+      isDark ? 1.35 : 1.9,
     );
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff9fc, isVelvet ? 2.2 : 2.1);
+    const keyLight = new THREE.DirectionalLight(0xfff5f9, 2.1);
     keyLight.position.set(3.5, 5.5, 9.0);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffe0ee, isVelvet ? 1.4 : 1.6);
-    fillLight.position.set(-5.0, -2.5, 6.0);
-    scene.add(fillLight);
-
-    // 1. Billowing GLSL Satin Silk Cloth
     const silkUniforms = {
       uTime: { value: 0 },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uScroll: { value: 0 },
       uColorBase: {
-        value: new THREE.Color(isVelvet ? 0x240b1b : 0xfff9fc),
+        value: new THREE.Color(isDark ? 0x160714 : 0xfaf2f6),
       },
       uColorMid: {
-        value: new THREE.Color(isVelvet ? 0x3b132b : 0xfdecf3),
+        value: new THREE.Color(isDark ? 0x450b27 : 0xf6dce8),
       },
       uColorAccent: {
-        value: new THREE.Color(isVelvet ? 0x8f2d58 : 0xf6cde0),
+        value: new THREE.Color(isDark ? 0x9b1147 : 0xe498b8),
       },
       uColorSheen: {
-        value: new THREE.Color(isVelvet ? 0xf5b8d0 : 0xffffff),
+        value: new THREE.Color(isDark ? 0xf270a3 : 0xffffff),
       },
-      uOpacity: { value: isVelvet ? 0.94 : 0.98 },
+      uOpacity: { value: isDark ? 0.96 : 0.94 },
     };
 
     const silkGeo = trackGeo(new THREE.PlaneGeometry(26, 16, 96, 64));
@@ -172,60 +166,41 @@ export function BeautySilkScene({ theme = "pearl", className = "" }) {
     silkMesh.position.set(0, 0, -3.4);
     scene.add(silkMesh);
 
-    // 2. Ethereal Peripheral Translucent Pearls (low metalness + soft blush emissive so they stay luminous, never dark)
+    // Subtle luminous crimson-pearl orbs tucked strictly at desktop outer edges
     const pearlGroup = new THREE.Group();
-
-    const satinPearlMat = trackMat(
+    const rosePearlMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: isVelvet ? 0xfadce8 : 0xfff7fa,
-        emissive: isVelvet ? 0x3d142b : 0xffedf4,
-        emissiveIntensity: isVelvet ? 0.25 : 0.42,
-        roughness: 0.24,
-        metalness: 0.02,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.14,
-        transparent: true,
-        opacity: isVelvet ? 0.55 : 0.72,
-      }),
-    );
-
-    const blushQuartzMat = trackMat(
-      new THREE.MeshPhysicalMaterial({
-        color: 0xf4b2cb,
-        emissive: isVelvet ? 0x541835 : 0xfad3e3,
-        emissiveIntensity: isVelvet ? 0.3 : 0.36,
+        color: isDark ? 0xd83372 : 0xf5b8d0,
+        emissive: isDark ? 0x6b0b32 : 0xf7d0e0,
+        emissiveIntensity: 0.42,
         roughness: 0.22,
         metalness: 0.04,
         clearcoat: 0.95,
         clearcoatRoughness: 0.12,
         transparent: true,
-        opacity: isVelvet ? 0.52 : 0.62,
+        opacity: isDark ? 0.45 : 0.56,
       }),
     );
-
-    const champagnePearlMat = trackMat(
+    const ivoryPearlMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0xf5dfbe,
-        emissive: isVelvet ? 0x452d10 : 0xfdf0dc,
-        emissiveIntensity: isVelvet ? 0.22 : 0.38,
-        roughness: 0.22,
-        metalness: 0.08,
+        color: 0xffeef5,
+        emissive: isDark ? 0x4a0e29 : 0xfff5f9,
+        emissiveIntensity: 0.36,
+        roughness: 0.24,
+        metalness: 0.02,
         clearcoat: 0.9,
         clearcoatRoughness: 0.14,
         transparent: true,
-        opacity: isVelvet ? 0.48 : 0.65,
+        opacity: isDark ? 0.42 : 0.65,
       }),
     );
 
-    const sphereGeo = trackGeo(new THREE.SphereGeometry(1, 44, 44));
-
-    // Strictly framed at far outer margins around the hero portrait so center & left typography stay 100% clear
+    const sphereGeo = trackGeo(new THREE.SphereGeometry(1, 40, 40));
     const orbConfigs = [
-      { pos: [5.25, 2.35, -1.0], r: 0.54, mat: satinPearlMat, speed: 0.48, amp: 0.24 },
-      { pos: [5.45, -1.85, -0.6], r: 0.36, mat: blushQuartzMat, speed: 0.62, amp: 0.22 },
-      { pos: [0.55, 2.75, -1.4], r: 0.22, mat: champagnePearlMat, speed: 0.72, amp: 0.18 },
-      { pos: [-5.55, 2.5, -1.1], r: 0.46, mat: blushQuartzMat, speed: 0.52, amp: 0.22 },
-      { pos: [-5.35, -2.35, -0.9], r: 0.32, mat: satinPearlMat, speed: 0.65, amp: 0.2 },
+      { pos: [5.55, 2.45, -1.1], r: 0.5, mat: rosePearlMat, speed: 0.48, amp: 0.22 },
+      { pos: [5.7, -2.05, -0.8], r: 0.34, mat: ivoryPearlMat, speed: 0.62, amp: 0.2 },
+      { pos: [-5.95, 2.55, -1.2], r: 0.42, mat: rosePearlMat, speed: 0.52, amp: 0.2 },
+      { pos: [-6.15, -2.55, -1.2], r: 0.28, mat: ivoryPearlMat, speed: 0.64, amp: 0.16 },
     ];
 
     const orbs = orbConfigs.map((cfg, idx) => {
@@ -238,22 +213,15 @@ export function BeautySilkScene({ theme = "pearl", className = "" }) {
         baseZ: cfg.pos[2],
         speed: cfg.speed,
         amp: cfg.amp,
-        phase: idx * 1.45,
+        phase: idx * 1.5,
       };
       pearlGroup.add(mesh);
       return mesh;
     });
-
     scene.add(pearlGroup);
 
     const updateResponsiveVisibility = (w) => {
-      // On narrow mobile viewports let the silky GLSL waves shine cleanly with zero orb overlap on copy
-      pearlGroup.visible = w >= 900;
-      if (w >= 900 && w < 1200) {
-        pearlGroup.scale.setScalar(0.85);
-      } else {
-        pearlGroup.scale.setScalar(1.0);
-      }
+      pearlGroup.visible = w >= 980;
     };
     updateResponsiveVisibility(width);
 
@@ -318,12 +286,10 @@ export function BeautySilkScene({ theme = "pearl", className = "" }) {
       if (pearlGroup.visible) {
         orbs.forEach((orb) => {
           const { baseX, baseY, baseZ, speed, amp, phase } = orb.userData;
-          orb.position.y = baseY + Math.sin(elapsed * speed + phase) * amp + scrollNorm * 0.35;
-          orb.position.x = baseX + Math.cos(elapsed * speed * 0.7 + phase) * (amp * 0.45);
+          orb.position.y = baseY + Math.sin(elapsed * speed + phase) * amp + scrollNorm * 0.32;
+          orb.position.x = baseX + Math.cos(elapsed * speed * 0.7 + phase) * (amp * 0.42);
           orb.position.z = baseZ + Math.sin(elapsed * speed * 0.5 + phase) * 0.16;
         });
-        pearlGroup.rotation.y = pointer.x * 0.08;
-        pearlGroup.rotation.x = pointer.y * 0.05;
       }
 
       renderer.render(scene, camera);
