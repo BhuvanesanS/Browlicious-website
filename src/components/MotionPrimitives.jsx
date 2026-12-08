@@ -219,7 +219,11 @@ export function FullscreenHeroBackdrop({
                 <img
                   src={slide.image}
                   alt={slide.title || ""}
-                  style={{ objectPosition: slide.objectPosition || "center center" }}
+                  className="hero-fs-slide-img"
+                  style={{
+                    "--pos-desktop": slide.objectPosition || "center center",
+                    "--pos-mobile": slide.mobilePosition || slide.objectPosition || "center center",
+                  }}
                 />
               )}
             </div>
@@ -408,14 +412,146 @@ export function useEditorialReveal(containerRef, routeKey) {
     if (prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      el.querySelectorAll(".ed-reveal").forEach((node) => {
+      // 1. Modern Hero Scroll-Zoom, Parallax & Soft Bottom-Radius Morph
+      const heroStage = el.querySelector(".ed-hero-fullscreen");
+      const heroMedia = el.querySelector(".hero-fs-media-layer");
+      const heroInner = el.querySelector(".hero-fs-inner");
+      if (heroStage && heroMedia) {
         gsap.fromTo(
-          node,
-          { y: 34, opacity: 0 },
+          heroMedia,
+          { scale: 1, yPercent: 0 },
+          {
+            scale: 1.12,
+            yPercent: 7,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroStage,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.75,
+            },
+          },
+        );
+        gsap.fromTo(
+          heroStage,
+          { borderBottomLeftRadius: "0px", borderBottomRightRadius: "0px" },
+          {
+            borderBottomLeftRadius: "32px",
+            borderBottomRightRadius: "32px",
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroStage,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          },
+        );
+      }
+      if (heroStage && heroInner) {
+        gsap.fromTo(
+          heroInner,
+          { y: 0, opacity: 1 },
+          {
+            y: -48,
+            opacity: 0.12,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroStage,
+              start: "top top",
+              end: "75% top",
+              scrub: 0.65,
+            },
+          },
+        );
+      }
+
+      // 2. Scroll-Scrubbed Kinetic Typography Velocity Ribbon
+      const kineticBand = el.querySelector(".ed-kinetic-scroll-band");
+      const kineticLeft = el.querySelector(".ed-kinetic-track-left");
+      const kineticRight = el.querySelector(".ed-kinetic-track-right");
+      if (kineticBand && kineticLeft) {
+        gsap.fromTo(
+          kineticLeft,
+          { xPercent: 0 },
+          {
+            xPercent: -16,
+            ease: "none",
+            scrollTrigger: {
+              trigger: kineticBand,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.65,
+            },
+          },
+        );
+      }
+      if (kineticBand && kineticRight) {
+        gsap.fromTo(
+          kineticRight,
+          { xPercent: -14 },
+          {
+            xPercent: 2,
+            ease: "none",
+            scrollTrigger: {
+              trigger: kineticBand,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.65,
+            },
+          },
+        );
+      }
+
+      // 3. Apple/Dior Cinema Frame Scale-Expand on Scroll
+      el.querySelectorAll(".ed-scroll-expand").forEach((frame) => {
+        gsap.fromTo(
+          frame,
+          { scale: 0.91, y: 26, opacity: 0.72 },
+          {
+            scale: 1,
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: frame,
+              start: "top 92%",
+              end: "top 34%",
+              scrub: 0.7,
+            },
+          },
+        );
+      });
+
+      // 4. Editorial Baseline Mask-Wipe Section Titles
+      el.querySelectorAll(".ed-section-title").forEach((heading) => {
+        gsap.fromTo(
+          heading,
+          { y: 30, opacity: 0, clipPath: "inset(0% 0% 100% 0%)" },
           {
             y: 0,
             opacity: 1,
-            duration: 0.8,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.85,
+            ease: "power4.out",
+            clearProps: "transform,opacity,clipPath",
+            scrollTrigger: {
+              trigger: heading,
+              start: "top 90%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      el.querySelectorAll(".ed-reveal").forEach((node) => {
+        gsap.fromTo(
+          node,
+          { y: 32, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.78,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -427,25 +563,37 @@ export function useEditorialReveal(containerRef, routeKey) {
         );
       });
 
+      // 5. Modern 3D Perspective Lift & Unfold Cards
       el.querySelectorAll(".ed-scroll-card").forEach((card, idx) => {
         gsap.fromTo(
           card,
-          { y: 40, opacity: 0, scale: 0.97 },
+          { y: 46, opacity: 0, scale: 0.95, rotateX: 6, transformPerspective: 900 },
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.72,
-            delay: (idx % 4) * 0.06,
+            rotateX: 0,
+            duration: 0.76,
+            delay: (idx % 4) * 0.055,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: card,
-              start: "top 91%",
+              start: "top 92%",
               once: true,
             },
           },
         );
+      });
+
+      // 6. Live Center-Viewport Spotlight Illumination on 7-Step Journey Cards
+      el.querySelectorAll(".ed-journey-card").forEach((stepCard) => {
+        ScrollTrigger.create({
+          trigger: stepCard,
+          start: "top 68%",
+          end: "bottom 32%",
+          toggleClass: "is-spotlight",
+        });
       });
 
       el.querySelectorAll(".ed-curtain").forEach((frame) => {

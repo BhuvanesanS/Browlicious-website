@@ -1341,6 +1341,7 @@ function HomePage({
       type: "image",
       image: ASSETS.refReceptionHeroImg,
       objectPosition: "64% center",
+      mobilePosition: "74% 34%",
       label: "Reception",
       labelTa: "வரவேற்பறை",
       title: "Browlicious Flagship Boutique · Chennai",
@@ -1361,6 +1362,7 @@ function HomePage({
       type: "image",
       image: ASSETS.refClinicInteriorImg,
       objectPosition: "center center",
+      mobilePosition: "46% 45%",
       label: "Clinic & Products",
       labelTa: "கிளினிக் & பொருட்கள்",
       title: "Private Treatment Suite & EU Pigments",
@@ -1371,6 +1373,7 @@ function HomePage({
       type: "image",
       image: ASSETS.refMicrobladingHeroImg,
       objectPosition: "58% 30%",
+      mobilePosition: "54% 22%",
       label: "Microblading",
       labelTa: "மைக்ரோபிளேடிங்",
       title: "Precision Hair-Stroke Brow Artistry",
@@ -1381,6 +1384,7 @@ function HomePage({
       type: "image",
       image: ASSETS.refTreatmentBannerImg,
       objectPosition: "62% 28%",
+      mobilePosition: "56% 22%",
       label: "Specialist",
       labelTa: "நிபுணர் சிகிச்சை",
       title: "100% Dedicated Permanent Makeup Specialists",
@@ -1538,7 +1542,12 @@ function HomePage({
         lang={lang}
       >
         <div className="hero-fs-copy">
-          <div className="ed-hero-badge">{t.hero.tag}</div>
+          <div className="ed-hero-badge">
+            <span className="ed-hero-cta-desktop">{t.hero.tag}</span>
+            <span className="ed-hero-cta-mobile">
+              {lang === "ta" ? "அண்ணா நகர் · சென்னை" : "ANNA NAGAR · CHENNAI"}
+            </span>
+          </div>
 
           <h1 className="ed-hero-h1">
             {t.hero.headlineStart}
@@ -1553,7 +1562,10 @@ function HomePage({
               className="ed-btn-rose"
               onClick={() => onBook("Free Consultation")}
             >
-              {t.hero.btnConsultation}
+              <span className="ed-hero-cta-desktop">{t.hero.btnConsultation}</span>
+              <span className="ed-hero-cta-mobile">
+                {lang === "ta" ? "இலவச ஆலோசனை" : "Free Consult"}
+              </span>
               <ArrowUpRight size={15} />
             </button>
             <button
@@ -1561,7 +1573,10 @@ function HomePage({
               className="ed-btn-glass"
               onClick={() => navigate("/services")}
             >
-              {t.hero.btnTreatments}
+              <span className="ed-hero-cta-desktop">{t.hero.btnTreatments}</span>
+              <span className="ed-hero-cta-mobile">
+                {lang === "ta" ? "சிகிச்சைகள்" : "Treatments"}
+              </span>
               <ArrowRight size={15} />
             </button>
           </div>
@@ -1584,12 +1599,56 @@ function HomePage({
       </FullscreenHeroBackdrop>
 
       {/* ====================================================================
+          SCROLL-SCRUBBED KINETIC VELOCITY RIBBON (MODERN 2026 SCROLL FX)
+          ==================================================================== */}
+      <div className="ed-kinetic-scroll-band" aria-hidden="true">
+        <div className="ed-kinetic-row">
+          <div className="ed-kinetic-track ed-kinetic-track-left">
+            {[
+              "BROWLICIOUS",
+              "PERMANENT MAKEUP",
+              "MICROBLADING",
+              "LIP BLUSH",
+              "SCALP MICROPIGMENTATION",
+              "PARAMEDICAL ARTISTRY",
+              "BROWLICIOUS",
+              "PERMANENT MAKEUP",
+            ].map((word, idx) => (
+              <span key={`kl-${idx}`} className="ed-kinetic-word">
+                {word}
+                <span className="ed-kinetic-diamond" />
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="ed-kinetic-row">
+          <div className="ed-kinetic-track ed-kinetic-track-right">
+            {[
+              "Anna Nagar Flagship",
+              "EU-Certified Pigments",
+              "Healed Perfection",
+              "5,000+ Clients",
+              "Master Durga",
+              "PMU Academy Chennai",
+              "Anna Nagar Flagship",
+              "EU-Certified Pigments",
+            ].map((word, idx) => (
+              <span key={`kr-${idx}`} className="ed-kinetic-word">
+                {word}
+                <span className="ed-kinetic-diamond" />
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ====================================================================
           SECTION 2: INSIDE OUR BOUTIQUE — HD BRAND FILM & STUDIO PRODUCTS
           ==================================================================== */}
       <section className="ed-film-band" aria-label="Inside Browlicious Studio">
         <div className="ed-shell">
           <div className="ed-film-grid ed-reveal">
-            <div className="ed-video-frame">
+            <div className="ed-video-frame ed-scroll-expand">
               <video
                 ref={filmRef}
                 src="/browlicious-reel.mp4"

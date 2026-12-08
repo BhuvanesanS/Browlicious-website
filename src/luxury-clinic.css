@@ -809,6 +809,10 @@ footer {
   display: block;
 }
 
+.hero-fs-slide-img {
+  object-position: var(--pos-desktop, center center);
+}
+
 .hero-fs-slide img {
   transform: scale(1);
   transition: transform 6.8s linear;
@@ -818,17 +822,17 @@ footer {
   transform: scale(1.075);
 }
 
-/* Logo-Pink Tinted Directional Cinema Scrim (Left legible, Right crystal clear!) */
+/* Lighter, Crystal-Clear Directional Scrim (Right Clinic Hall & Video 100% Vivid!) */
 .hero-fs-scrim {
   position: absolute;
   inset: 0;
   z-index: 3;
   background: linear-gradient(
     98deg,
-    rgba(56, 4, 26, 0.86) 0%,
-    rgba(96, 8, 44, 0.62) 38%,
-    rgba(68, 6, 32, 0.24) 68%,
-    rgba(42, 4, 20, 0.14) 100%
+    rgba(46, 3, 21, 0.78) 0%,
+    rgba(78, 6, 36, 0.44) 34%,
+    rgba(44, 4, 20, 0.08) 62%,
+    rgba(32, 2, 16, 0.02) 100%
   );
   pointer-events: none;
 }
@@ -840,85 +844,91 @@ footer {
 }
 
 .hero-fs-copy {
-  max-width: 650px;
+  max-width: 560px;
 }
 
 .ed-hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 18px;
+  gap: 8px;
+  padding: 7px 16px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #df1b6c 0%, #b01153 100%);
-  border: 1px solid rgba(255, 220, 236, 0.45);
+  background: rgba(184, 20, 88, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 224, 238, 0.42);
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.17em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  box-shadow: 0 8px 24px rgba(184, 20, 88, 0.44);
+  box-shadow: 0 6px 20px rgba(158, 13, 72, 0.34);
   margin-bottom: 16px;
 }
 
 .ed-hero-h1 {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(36px, 4.55vw, 62px);
-  line-height: 1.05;
+  font-size: clamp(34px, 4.3vw, 58px);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   color: #ffffff;
-  text-shadow: 0 4px 28px rgba(34, 2, 16, 0.45);
+  text-shadow: 0 4px 26px rgba(24, 2, 12, 0.52);
   margin: 0 0 16px;
 }
 
 .ed-hero-h1 em {
   font-style: italic;
-  color: #ffa6ca;
+  color: #ffb0d0;
 }
 
 .ed-hero-sub {
-  font-size: clamp(15px, 1.2vw, 17px);
-  line-height: 1.76;
-  color: rgba(255, 245, 250, 0.92);
-  max-width: 540px;
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  line-height: 1.72;
+  color: rgba(255, 245, 250, 0.9);
+  max-width: 490px;
   margin: 0 0 24px;
 }
 
 .ed-hero-ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 24px;
 }
 
 .ed-hero-stats-inline {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, auto));
-  gap: 32px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 224, 238, 0.28);
-  max-width: 520px;
+  gap: 28px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 224, 238, 0.24);
+  max-width: 470px;
 }
 
 .ed-hero-stat strong {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(26px, 2.7vw, 36px);
+  font-size: clamp(24px, 2.4vw, 32px);
   font-weight: 700;
   line-height: 1;
-  color: #ff80b5;
-  margin-bottom: 7px;
+  color: #ff8cbe;
+  margin-bottom: 5px;
 }
 
 .ed-hero-stat span {
   display: block;
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.35;
   color: rgba(255, 242, 248, 0.86);
 }
 
-/* Interactive Bottom Cinema Slide Switcher Bar (Cleanly Above Sticky Dock!) */
+.ed-hero-cta-mobile {
+  display: none;
+}
+
+/* Sleek Ultra-Light Cinema Slide Switcher Bar (Cleanly Above Sticky Dock!) */
 .hero-fs-controls-wrap {
   position: absolute;
   left: 0;
@@ -931,14 +941,71 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 12px 18px;
-  border-radius: 18px;
-  background: rgba(46, 4, 22, 0.62);
+  gap: 22px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(42, 4, 20, 0.5);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 210, 230, 0.28);
-  box-shadow: 0 14px 36px rgba(24, 2, 12, 0.36);
+  border: 1px solid rgba(255, 215, 232, 0.26);
+  box-shadow: 0 12px 32px rgba(20, 2, 10, 0.28);
+}
+
+/* ==========================================================================
+   SCROLL-SCRUBBED KINETIC VELOCITY TYPOGRAPHY RIBBON (TRENDING 2026 SCROLL FX)
+   ========================================================================== */
+.ed-kinetic-scroll-band {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fdf3f7 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--line);
+  padding: 24px 0;
+  user-select: none;
+}
+
+.browlicious-atelier[data-theme="dark"] .ed-kinetic-scroll-band {
+  background: linear-gradient(180deg, #240c19 0%, #1c0a14 100%);
+}
+
+.ed-kinetic-row {
+  overflow: hidden;
+  display: flex;
+  padding: 5px 0;
+}
+
+.ed-kinetic-track {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.ed-kinetic-word {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3.2vw, 38px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.ed-kinetic-track-right .ed-kinetic-word {
+  font-style: italic;
+  text-transform: none;
+  color: var(--accent);
+}
+
+.ed-kinetic-diamond {
+  width: 6px;
+  height: 6px;
+  background: var(--champagne);
+  transform: rotate(45deg);
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .hero-fs-now-playing {
@@ -1888,6 +1955,13 @@ footer {
   flex-direction: column;
   justify-content: space-between;
   min-height: 230px;
+  transition: transform 0.45s var(--ease), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.ed-journey-card.is-spotlight {
+  border-color: var(--accent);
+  box-shadow: 0 22px 48px rgba(184, 20, 88, 0.16);
+  transform: translateY(-4px);
 }
 
 .ed-journey-num {
@@ -3588,33 +3662,48 @@ html[lang="ta"] .ed-nav-link {
   .ed-split-2 {
     grid-template-columns: 1fr;
   }
+  /* PHOTO-FIRST MOBILE HERO: Top 50% Bright Unobstructed Photo/Video, Clean Minimal Bottom Overlay! */
   .ed-hero-fullscreen {
-    height: auto;
-    min-height: 100svh;
-    max-height: none;
-    padding-top: calc(68px + 28px);
-    padding-bottom: 148px;
+    height: 100svh;
+    min-height: 640px;
+    max-height: 920px;
+    justify-content: flex-end;
+    padding-top: 68px;
+    padding-bottom: 130px;
+  }
+  .hero-fs-slide-img {
+    object-position: var(--pos-mobile, center center);
   }
   .hero-fs-scrim {
     background: linear-gradient(
       180deg,
-      rgba(56, 4, 26, 0.72) 0%,
-      rgba(86, 8, 40, 0.68) 54%,
-      rgba(42, 4, 20, 0.88) 100%
+      rgba(36, 2, 16, 0.04) 0%,
+      rgba(36, 2, 16, 0.02) 42%,
+      rgba(44, 4, 20, 0.62) 66%,
+      rgba(32, 3, 16, 0.92) 92%,
+      rgba(26, 2, 13, 0.96) 100%
     );
   }
   .hero-fs-controls-wrap {
-    bottom: 66px;
+    bottom: 74px;
   }
   .hero-fs-controls-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 10px 14px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 999px;
+  }
+  .hero-fs-play-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .hero-fs-now-text strong {
+    display: none;
   }
   .hero-fs-slide-tabs {
     max-width: 100%;
-    gap: 8px;
+    gap: 6px;
   }
   .hero-fs-tab-label {
     display: none;
@@ -3685,31 +3774,40 @@ html[lang="ta"] .ed-nav-link {
     font-size: 9px;
   }
   .ed-hero-badge {
-    font-size: 9.5px;
-    padding: 7px 14px;
-    margin-bottom: 16px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    padding: 5px 12px;
+    margin-bottom: 10px;
   }
   .ed-hero-h1 {
-    font-size: 36px;
+    font-size: 30px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  /* Keep Mobile Hero Uncluttered & Photo-First (Full description & 5 stats appear cleanly right below on scroll!) */
+  .ed-hero-sub,
+  .ed-hero-stats-inline {
+    display: none;
   }
   .ed-hero-ctas {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-bottom: 22px;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 10px;
+    margin-bottom: 0;
   }
   .ed-hero-ctas .ed-btn-rose,
   .ed-hero-ctas .ed-btn-glass {
     width: 100%;
-    padding: 14px 20px;
+    padding: 12px 12px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    gap: 6px;
   }
-  .ed-hero-stats-inline {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding-top: 16px;
+  .ed-hero-cta-desktop {
+    display: none;
   }
-  .hero-fs-now-text strong {
-    font-size: 13.5px;
+  .ed-hero-cta-mobile {
+    display: inline;
   }
   .ed-stats-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
