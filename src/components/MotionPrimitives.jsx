@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Sparkles } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,8 +27,8 @@ export function useLenisScroll(locked) {
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.94,
-      touchMultiplier: 1.45,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.4,
     });
 
     lenisRef.current = lenis;
@@ -58,16 +58,207 @@ export function useLenisScroll(locked) {
 }
 
 /**
+ * LuxuryClickFeedback
+ * Refined laptop/desktop mouse-click ripple + champagne-rose micro-sparkle burst
+ * and subtle magnetic cursor halo (automatically disabled on touch-only screens
+ * and prefers-reduced-motion; zero DOM leaks).
+ */
+export function LuxuryClickFeedback() {
+  const layerRef = useRef(null);
+  const haloRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const isFinePointer = window.matchMedia?.("(pointer: fine)").matches;
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!isFinePointer || prefersReduced) return undefined;
+
+    const layer = layerRef.current;
+    const halo = haloRef.current;
+    if (!layer || !halo) return undefined;
+
+    let rafId = 0;
+    const pos = { x: -100, y: -100, tx: -100, ty: -100, active: false };
+
+    const onMove = (e) => {
+      pos.tx = e.clientX;
+      pos.ty = e.clientY;
+      if (!pos.active) {
+        pos.active = true;
+        halo.style.opacity = "1";
+      }
+      const interactive = e.target?.closest?.("button, a, [role='button'], .ed-portrait-card");
+      halo.classList.toggle("is-hovering", Boolean(interactive));
+    };
+
+    const onLeave = () => {
+      pos.active = false;
+      halo.style.opacity = "0";
+    };
+
+    const onClickDown = (e) => {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+
+      const burst = document.createElement("div");
+      burst.className = "luxury-click-burst";
+      burst.style.left = `${e.clientX}px`;
+      burst.style.top = `${e.clientY}px`;
+
+      const ringOuter = document.createElement("span");
+      ringOuter.className = "click-ring-outer";
+      const ringInner = document.createElement("span");
+      ringInner.className = "click-ring-inner";
+      burst.appendChild(ringOuter);
+      burst.appendChild(ringInner);
+
+      const angles = [0, 60, 120, 180, 240, 300];
+      angles.forEach((deg) => {
+        const spark = document.createElement("span");
+        spark.className = "click-spark-petal";
+        spark.style.setProperty("--spark-angle", `${deg}deg`);
+        burst.appendChild(spark);
+      });
+
+      layer.appendChild(burst);
+
+      halo.classList.add("is-clicking");
+      window.setTimeout(() => halo.classList.remove("is-clicking"), 240);
+      window.setTimeout(() => {
+        if (burst.parentNode === layer) layer.removeChild(burst);
+      }, 680);
+    };
+
+    const tick = () => {
+      rafId = window.requestAnimationFrame(tick);
+      pos.x += (pos.tx - pos.x) * 0.16;
+      pos.y += (pos.ty - pos.y) * 0.16;
+      halo.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
+    };
+    tick();
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("mouseleave", onLeave);
+    window.addEventListener("pointerdown", onClickDown, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("pointerdown", onClickDown);
+    };
+  }, []);
+
+  return (
+    <div ref={layerRef} className="luxury-cursor-layer" aria-hidden="true">
+      <div ref={haloRef} className="luxury-cursor-halo" />
+    </div>
+  );
+}
+
+/**
+ * HeroMediaShowcase
+ * Auto-crossfading luxury visual reel ("images that change") with slow Ken Burns motion,
+ * clickable slide progress timeline, and pause/play toggle.
+ */
+export function HeroMediaShowcase({ slides, onBook, lang }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const total = slides.length;
+
+  useEffect(() => {
+    if (paused || total <= 1) return undefined;
+    const timer = window.setInterval(() => {
+      setIndex((i) => (i + 1) % total);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [paused, total]);
+
+  const current = slides[index] || slides[0];
+
+  return (
+    <div className="hero-reel-card">
+      <div className="hero-reel-viewport">
+        {slides.map((slide, i) => (
+          <div
+            key={slide.id}
+            className={`hero-reel-slide ${i === index ? "is-active" : ""}`}
+            aria-hidden={i !== index}
+          >
+            <img src={slide.image} alt={slide.alt} />
+          </div>
+        ))}
+        <div className="hero-reel-scrim" />
+
+        <div className="hero-reel-top-row">
+          <span className="hero-reel-tag">
+            {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} ·{" "}
+            {lang === "ta" ? slideLabel(current, "ta") : current.label}
+          </span>
+          <button
+            type="button"
+            className="hero-reel-pause"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
+          >
+            {paused ? <Play size={13} /> : <Pause size={13} />}
+          </button>
+        </div>
+
+        <div className="hero-reel-bottom">
+          <div className="hero-reel-caption-row">
+            <div>
+              <strong>{lang === "ta" ? current.titleTa || current.title : current.title}</strong>
+              <span>{lang === "ta" ? current.subTa || current.sub : current.sub}</span>
+            </div>
+            {current.ctaService && (
+              <button
+                type="button"
+                className="hero-reel-mini-cta"
+                onClick={() => onBook(current.ctaService)}
+              >
+                {lang === "ta" ? "முன்பதிவு" : "Book"}
+                <ArrowUpRight size={13} />
+              </button>
+            )}
+          </div>
+
+          <div className="hero-reel-bars" role="tablist" aria-label="Hero showcase slides">
+            {slides.map((slide, i) => (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                aria-label={`Show ${slide.label}`}
+                className={`hero-reel-bar ${i === index ? "is-active" : ""} ${
+                  paused ? "is-paused" : ""
+                }`}
+                onClick={() => setIndex(i)}
+              >
+                <span className="hero-reel-bar-fill" />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function slideLabel(slide, lang) {
+  return lang === "ta" && slide.labelTa ? slide.labelTa : slide.label;
+}
+
+/**
  * useEditorialReveal
- * Top-notch Mobile & Desktop GSAP ScrollTrigger choreography:
- * 1. `.ed-hero-morph`: Full-bleed hero smoothly morphs rounded corners & gentle scale on scroll
- * 2. `.ed-reveal`: Crisp upward editorial entrance
- * 3. `.ed-scroll-card`: 3D perspective depth lift (rotateX + translateY + scale) on mobile & desktop scroll
- * 4. `.ed-curtain`: Silk clip-path photography unveil + inner zoom settle
- * 5. `.ed-collage-back` / `.ed-collage-front`: Opposing dual-speed parallax for staggered photo collage
- * 6. `.ed-parallax-img`: Continuous scrubbed parallax inside overflow frames
- * 7. `.ed-journey-progress-fill`: Live scroll-scrubbed royal dark-pink timeline fill across 7 steps
- * 8. `.ed-count`: Snappy guaranteed-final-value counters (never stalls mid-count)
+ * Smooth Mobile & Desktop GSAP ScrollTrigger choreography:
+ * - `.ed-reveal`: clean editorial fade-lift
+ * - `.ed-scroll-card`: smooth staggered card reveal
+ * - `.ed-curtain`: silk clip-path photography unveil + zoom settle
+ * - `.ed-collage-back` / `.ed-collage-front`: opposing dual-speed parallax
+ * - `.ed-parallax-img`: scrubbed vertical parallax
+ * - `.ed-journey-progress-fill`: scroll-scrubbed 7-step journey progress line
+ * - `.ed-count`: snappy guaranteed-final-value counters
  */
 export function useEditorialReveal(containerRef, routeKey) {
   useEffect(() => {
@@ -82,37 +273,6 @@ export function useEditorialReveal(containerRef, routeKey) {
     if (prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      // 1. Hero Scroll-Morph (smooth rounded-edge cinematic morph with zero broken text contrast)
-      const heroMorph = el.querySelector(".ed-hero-morph");
-      const heroBgImg = el.querySelector(".ed-hero-bg-img");
-      if (heroMorph) {
-        gsap.to(heroMorph, {
-          scale: 0.955,
-          borderRadius: "28px",
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroMorph,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.9,
-          },
-        });
-      }
-      if (heroBgImg && heroMorph) {
-        gsap.to(heroBgImg, {
-          yPercent: 14,
-          scale: 1.09,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroMorph,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.9,
-          },
-        });
-      }
-
-      // 2. Smooth editorial block reveals
       el.querySelectorAll(".ed-reveal").forEach((node) => {
         gsap.fromTo(
           node,
@@ -120,7 +280,7 @@ export function useEditorialReveal(containerRef, routeKey) {
           {
             y: 0,
             opacity: 1,
-            duration: 0.78,
+            duration: 0.8,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -132,17 +292,16 @@ export function useEditorialReveal(containerRef, routeKey) {
         );
       });
 
-      // 3. 3D perspective card lifts (stunning tactile depth on mobile & desktop scroll!)
       el.querySelectorAll(".ed-scroll-card").forEach((card, idx) => {
         gsap.fromTo(
           card,
-          { y: 42, opacity: 0, scale: 0.96 },
+          { y: 40, opacity: 0, scale: 0.97 },
           {
             y: 0,
             opacity: 1,
             scale: 1,
             duration: 0.72,
-            delay: (idx % 4) * 0.05,
+            delay: (idx % 4) * 0.06,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -154,14 +313,13 @@ export function useEditorialReveal(containerRef, routeKey) {
         );
       });
 
-      // 4. Silk clip-path curtain unveils for editorial imagery
       el.querySelectorAll(".ed-curtain").forEach((frame) => {
         const img = frame.querySelector("img");
         gsap.fromTo(
           frame,
-          { clipPath: "inset(8% 0% 0% 0% round 18px)", opacity: 0.35 },
+          { clipPath: "inset(8% 0% 0% 0% round 20px)", opacity: 0.4 },
           {
-            clipPath: "inset(0% 0% 0% 0% round 18px)",
+            clipPath: "inset(0% 0% 0% 0% round 20px)",
             opacity: 1,
             duration: 0.95,
             ease: "power3.out",
@@ -176,7 +334,7 @@ export function useEditorialReveal(containerRef, routeKey) {
         if (img) {
           gsap.fromTo(
             img,
-            { scale: 1.1 },
+            { scale: 1.09 },
             {
               scale: 1,
               duration: 1.15,
@@ -192,7 +350,6 @@ export function useEditorialReveal(containerRef, routeKey) {
         }
       });
 
-      // 5. Opposing dual-speed parallax on layered staggered collage (Desktop & Mobile!)
       const collageStage = el.querySelector(".ed-layered-collage");
       const collageBack = el.querySelector(".ed-collage-back");
       const collageFront = el.querySelector(".ed-collage-front");
@@ -201,7 +358,7 @@ export function useEditorialReveal(containerRef, routeKey) {
           collageBack,
           { yPercent: -5 },
           {
-            yPercent: 6,
+            yPercent: 5,
             ease: "none",
             scrollTrigger: {
               trigger: collageStage,
@@ -215,7 +372,7 @@ export function useEditorialReveal(containerRef, routeKey) {
       if (collageStage && collageFront) {
         gsap.fromTo(
           collageFront,
-          { yPercent: 12 },
+          { yPercent: 10 },
           {
             yPercent: -10,
             ease: "none",
@@ -229,13 +386,12 @@ export function useEditorialReveal(containerRef, routeKey) {
         );
       }
 
-      // 6. Continuous scrubbed parallax
       el.querySelectorAll(".ed-parallax-img").forEach((img) => {
         gsap.fromTo(
           img,
-          { yPercent: -7 },
+          { yPercent: -6 },
           {
-            yPercent: 7,
+            yPercent: 6,
             ease: "none",
             scrollTrigger: {
               trigger: img.parentElement || img,
@@ -247,7 +403,6 @@ export function useEditorialReveal(containerRef, routeKey) {
         );
       });
 
-      // 7. Live scroll-scrubbed progress bar across 7-Step PMU Journey
       const progressBar = el.querySelector(".ed-journey-progress-fill");
       const journeyWrap = el.querySelector(".ed-horizon-section");
       if (progressBar && journeyWrap) {
@@ -259,7 +414,7 @@ export function useEditorialReveal(containerRef, routeKey) {
             ease: "none",
             scrollTrigger: {
               trigger: journeyWrap,
-              start: "top 75%",
+              start: "top 76%",
               end: "bottom 72%",
               scrub: 0.7,
             },
@@ -267,7 +422,6 @@ export function useEditorialReveal(containerRef, routeKey) {
         );
       }
 
-      // 8. Snappy animated counters with guaranteed exact final output
       el.querySelectorAll(".ed-count").forEach((node) => {
         const target = Number(node.getAttribute("data-target") || 0);
         const suffix = node.getAttribute("data-suffix") || "";
@@ -275,7 +429,7 @@ export function useEditorialReveal(containerRef, routeKey) {
         const counter = { val: Math.round(target * 0.25) };
         gsap.to(counter, {
           val: target,
-          duration: 1.05,
+          duration: 1.0,
           ease: "power2.out",
           scrollTrigger: {
             trigger: node,
@@ -305,12 +459,12 @@ export function useEditorialReveal(containerRef, routeKey) {
 
 /**
  * Tilt3DCard
- * Perspective 3D luxury card with silky specular sheen on pointer hover.
+ * Perspective 3D luxury card with silky specular sheen on hover.
  */
 export function Tilt3DCard({
   children,
   className = "",
-  maxTilt = 6,
+  maxTilt = 5,
   onClick,
   style,
 }) {
@@ -359,7 +513,7 @@ export function Tilt3DCard({
 
 /**
  * ReserveOrbitBadge
- * Animated dashed-orbit circular CTA badge (signature couture reservation seal).
+ * Animated dashed-orbit circular CTA seal.
  */
 export function ReserveOrbitBadge({
   eyebrow = "RESERVE NOW",
@@ -384,64 +538,8 @@ export function ReserveOrbitBadge({
 }
 
 /**
- * CircularEmblem
- * Rotating luxury circular couture seal.
- */
-export function CircularEmblem({
-  text = "BROWLICIOUS • PMU CLINIC & ACADEMY • ",
-  size = 104,
-  onClick,
-  ariaLabel = "Scroll to explore",
-}) {
-  return (
-    <button
-      type="button"
-      className="circular-emblem-btn"
-      style={{ width: `${size}px`, height: `${size}px` }}
-      onClick={onClick}
-      aria-label={ariaLabel}
-    >
-      <svg
-        viewBox="0 0 140 140"
-        className="circular-emblem-svg"
-        aria-hidden="true"
-      >
-        <defs>
-          <path
-            id="browlicious-circle-text"
-            d="M 70, 70 m -53, 0 a 53,53 0 1,1 106,0 a 53,53 0 1,1 -106,0"
-          />
-        </defs>
-        <circle
-          cx="70"
-          cy="70"
-          r="66"
-          fill="none"
-          stroke="rgba(255, 214, 230, 0.55)"
-          strokeWidth="1"
-        />
-        <text
-          fill="#ffffff"
-          fontSize="7.4"
-          fontWeight="700"
-          letterSpacing="2.2"
-          fontFamily="Plus Jakarta Sans, sans-serif"
-        >
-          <textPath href="#browlicious-circle-text" startOffset="2%">
-            {text}
-          </textPath>
-        </text>
-      </svg>
-      <span className="circular-emblem-center" aria-hidden="true">
-        ✦
-      </span>
-    </button>
-  );
-}
-
-/**
  * ScrollProgressLine
- * Hairline royal dark-pink reading progress bar.
+ * Hairline deep berry-rose reading progress bar.
  */
 export function ScrollProgressLine() {
   const barRef = useRef(null);
@@ -472,7 +570,7 @@ export function ScrollProgressLine() {
 
 /**
  * PolaroidDeck
- * Interactive fanned 3D Polaroid client stories deck (touch-swipe + tap friendly).
+ * Interactive fanned 3D Polaroid client stories deck.
  */
 export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -605,7 +703,7 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
 
 /**
  * BeforeAfterCompare
- * Precision interactive healed-result drag comparator with smooth pointer + touch + keyboard support.
+ * Precision interactive healed-result drag comparator.
  */
 export function BeforeAfterCompare({
   beforeImg,
