@@ -421,28 +421,8 @@ export function LuxuryApp() {
               className="ed-brand-btn"
               onClick={() => navigate("/")}
             >
-              <span className="ed-brand-crest" aria-hidden="true">
-                <svg viewBox="0 0 44 44" width="38" height="38">
-                  <defs>
-                    <linearGradient id="crestGold" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#e8cea7" />
-                      <stop offset="0.5" stopColor="#a37c51" />
-                      <stop offset="1" stopColor="#75522f" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="22" cy="22" r="20" fill="#0d0b0a" stroke="url(#crestGold)" strokeWidth="1.2" />
-                  <circle cx="22" cy="22" r="16.5" fill="none" stroke="rgba(215,183,140,0.32)" strokeWidth="0.6" />
-                  <text
-                    x="22"
-                    y="28.5"
-                    textAnchor="middle"
-                    fill="#f2f1f0"
-                    fontFamily="Old Standard TT, Georgia, serif"
-                    fontSize="20"
-                  >
-                    B
-                  </text>
-                </svg>
+              <span className="ed-brand-crest">
+                <img src={ASSETS.pmuClinicLogo} alt="Browlicious PMU Clinic Logo" />
               </span>
               <span className="ed-brand-text">
                 <span className="ed-brand-name">Browlicious</span>
@@ -1069,26 +1049,20 @@ export function LuxuryApp() {
               <X size={16} />
             </button>
             <span className="ed-eyebrow ed-eyebrow-gold" style={{ justifyContent: "center" }}>
-              {lang === "ta" ? "தனிப்பட்ட ஆலோசனை" : "Private Atelier Invitation"}
+              {lang === "ta" ? "உங்கள் அடுத்த படி" : "Your Next Step"}
             </span>
             <h3
               style={{
                 fontFamily: "var(--font-serif)",
-                fontSize: "32px",
+                fontSize: "30px",
                 fontWeight: 400,
                 lineHeight: 1.15,
                 margin: "0 0 14px",
               }}
             >
-              {lang === "ta" ? (
-                <>
-                  தினமும் உங்கள் <em>சிறந்த வசீகர தோற்றம்.</em>
-                </>
-              ) : (
-                <>
-                  Your finest features, <em>every single morning.</em>
-                </>
-              )}
+              {lang === "ta"
+                ? "தினமும் உங்கள் சிறந்த வசீகர தோற்றம்."
+                : "Your best features, every single day."}
             </h3>
             <p
               style={{
@@ -1099,8 +1073,8 @@ export function LuxuryApp() {
               }}
             >
               {lang === "ta"
-                ? "பிரௌலிசியஸ் நிறுவனர் துர்காவுடன் அண்ணா நகர் கிளினிக்கில் இலவச கோல்டன்-ரேஷியோ ஆலோசனை பெறுங்கள்."
-                : "Schedule a complimentary Golden Ratio facial mapping consultation with Master Durga at our Anna Nagar clinic."}
+                ? "தினமும் புருவம் பென்சில் மற்றும் உதட்டுச் சாயம் இடும் சிரமத்தை விட்டுவிடுங்கள். பிரௌலிசியஸ் துர்காவிடம் இலவச ஆலோசனை பெறுங்கள்."
+                : "Imagine skipping the brow pencil, lip liner and morning touch-ups. Book your free consultation with Durga at Browlicious Anna Nagar."}
             </p>
             <button
               type="button"
@@ -2040,20 +2014,14 @@ function HomePage({
             {lang === "ta" ? "உங்கள் அடுத்த படி" : "Begin Your Transformation"}
           </span>
           <h2>
-            {lang === "ta" ? (
-              <>
-                தினமும் உங்கள் <em>சிறந்த வசீகர தோற்றம்.</em>
-              </>
-            ) : (
-              <>
-                Your finest features, <em>effortlessly timeless.</em>
-              </>
-            )}
+            {lang === "ta"
+              ? "தினமும் உங்கள் சிறந்த வசீகர தோற்றம்."
+              : "Your best features, every single day."}
           </h2>
           <p>
             {lang === "ta"
-              ? "சென்னை அண்ணா நகர் கிழக்கு கிளினிக்கில் இலவச ஆலோசனை பெறவும். உங்கள் முக அமைப்பிற்கேற்ற நீண்டகால அழகுத் திட்டத்தை வடிவமைக்கிறோம்."
-              : "Book your complimentary private consultation in Anna Nagar East, Chennai. Unhurried mapping, honest guidance, and healed artistry crafted for the long term."}
+              ? "சென்னை அண்ணா நகர் கிழக்கு கிளினிக்கில் இலவச ஆலோசனை பெறவும். முழுமையாகப் பேசி உங்களுக்கேற்ற நீண்டகால அழகுத் திட்டத்தை வடிவமைக்கிறோம்."
+              : "Book your free consultation in Anna Nagar East, Chennai. We take the time you need, answer all your questions, and design for the long term."}
           </p>
           <div className="ed-action-inline" style={{ justifyContent: "center" }}>
             <button
