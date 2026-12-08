@@ -15,7 +15,9 @@ import {
   MessageCircle,
   Moon,
   Palette,
+  Pause,
   Phone,
+  Play,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -38,7 +40,8 @@ import {
 import { BeautySilkScene } from "./components/BeautySilkScene";
 import {
   BeforeAfterCompare,
-  CircularEmblem,
+  HeroMediaShowcase,
+  LuxuryClickFeedback,
   PolaroidDeck,
   ReserveOrbitBadge,
   ScrollProgressLine,
@@ -309,6 +312,7 @@ export function LuxuryApp() {
         setActiveBaTab={setActiveBaTab}
         lang={lang}
         t={t}
+        theme={theme}
       />
     );
   } else if (currentPath === "/about") {
@@ -388,6 +392,7 @@ export function LuxuryApp() {
         setActiveBaTab={setActiveBaTab}
         lang={lang}
         t={t}
+        theme={theme}
       />
     );
   }
@@ -395,6 +400,7 @@ export function LuxuryApp() {
   return (
     <div ref={appRef} className="browlicious-atelier" data-theme={theme}>
       <ScrollProgressLine />
+      <LuxuryClickFeedback />
 
       {/* ====================================================================
           DESKTOP EDITORIAL HEADER + SYMMETRIC APP-STYLE MOBILE HEADER
@@ -472,7 +478,7 @@ export function LuxuryApp() {
 
               <button
                 type="button"
-                className="ed-icon-circle-btn"
+                className="ed-icon-circle-btn ed-theme-desktop-only"
                 onClick={toggleTheme}
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark velvet mode"}
                 title={theme === "dark" ? "Light Couture Mode" : "Dark Velvet Mode"}
@@ -862,7 +868,7 @@ export function LuxuryApp() {
         <aside className="ed-sticky-dock" aria-label="Quick Consultation Bar">
           <div className="ed-shell ed-sticky-dock-inner">
             <div className="ed-dock-info">
-              <span className="ed-dock-pulse" aria-hidden="true" />
+              <MapPin size={14} style={{ color: "var(--accent)", flexShrink: 0 }} aria-hidden="true" />
               <span>
                 {lang === "ta"
                   ? "அண்ணா நகர் கிழக்கு, சென்னை · முன்பதிவு மட்டும் · 10:00 AM – 8:00 PM"
@@ -1227,7 +1233,73 @@ export function LuxuryApp() {
 }
 
 /* ==========================================================================
-   PAGE 1: HOME PAGE — ROYAL DARK-PINK LUXURY + TOP-NOTCH MOBILE SCROLL UX
+   SHARED VISUAL SPLIT SUBPAGE HERO (RICH STUDIO & PRODUCT MOSAIC ON ALL PAGES)
+   ========================================================================== */
+function VisualSubpageHero({
+  breadcrumb,
+  eyebrow,
+  titleStart,
+  titleEm,
+  lead,
+  chips = [],
+  primaryAction,
+  secondaryAction,
+  mainImage,
+  topImage,
+  bottomImage,
+}) {
+  return (
+    <section className="ed-page-hero">
+      <div className="ed-shell ed-page-hero-visual-grid">
+        <div>
+          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+            {breadcrumb}
+          </nav>
+          <span className="ed-eyebrow">{eyebrow}</span>
+          <h1 className="ed-page-h1">
+            {titleStart}
+            {titleEm && <em>{titleEm}</em>}
+          </h1>
+          <p className="ed-lead">{lead}</p>
+
+          {chips.length > 0 && (
+            <div className="ed-subhero-pills">
+              {chips.map((chip) => (
+                <span key={chip} className="ed-subhero-chip">
+                  {chip}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {(primaryAction || secondaryAction) && (
+            <div className="ed-action-inline" style={{ marginTop: "32px" }}>
+              {primaryAction}
+              {secondaryAction}
+            </div>
+          )}
+        </div>
+
+        <div className="ed-subhero-mosaic">
+          <div className="ed-subhero-img-lg">
+            <img src={mainImage.src} alt={mainImage.alt} />
+          </div>
+          <div className="ed-subhero-stack">
+            <div className="ed-subhero-img-sm">
+              <img src={topImage.src} alt={topImage.alt} />
+            </div>
+            <div className="ed-subhero-img-sm">
+              <img src={bottomImage.src} alt={bottomImage.alt} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ==========================================================================
+   PAGE 1: HOME PAGE — COUTURE SILK IVORY, BRANDED SHOP REEL & HD STUDIO FILM
    ========================================================================== */
 function HomePage({
   navigate,
@@ -1238,9 +1310,75 @@ function HomePage({
   setActiveBaTab,
   lang,
   t,
+  theme,
 }) {
   const [selectedServiceFilter, setSelectedServiceFilter] = useState("Signature");
   const [selectedBrowTab, setSelectedBrowTab] = useState("microblading");
+  const [filmPlaying, setFilmPlaying] = useState(true);
+  const filmRef = useRef(null);
+
+  const toggleStudioFilm = () => {
+    const vid = filmRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      setFilmPlaying(true);
+    } else {
+      vid.pause();
+      setFilmPlaying(false);
+    }
+  };
+
+  const heroSlides = [
+    {
+      id: "boutique-signage",
+      image: ASSETS.editorialShopPortraitImg,
+      alt: "Browlicious Permanent Makeup luxury boutique interior in Anna Nagar, Chennai",
+      label: "Flagship Boutique",
+      labelTa: "பிரத்யேக கிளினிக்",
+      title: "Browlicious Permanent Makeup",
+      titleTa: "பிரௌலிசியஸ் பர்மனென்ட் மேக்கப்",
+      sub: "Private sunlit PMU sanctuary in Anna Nagar East, Chennai",
+      subTa: "சென்னை அண்ணா நகர் கிழக்கு · பிரத்யேக மருத்துவ PMU கிளினிக்",
+      ctaService: "Free Consultation",
+    },
+    {
+      id: "signature-artistry",
+      image: ASSETS.editorialHeroImg,
+      alt: "Natural hair-stroke microblading and soft rose lip blush artistry",
+      label: "Signature Artistry",
+      labelTa: "முதன்மை கலைநுட்பம்",
+      title: "Natural Brows & Rose Lip Blush",
+      titleTa: "இயற்கை புருவம் & ரோஸ் லிப் பிளஷ்",
+      sub: "Golden-ratio custom mapping · Healed softness that lasts years",
+      subTa: "கோல்டன் ரேஷியோ அளவீடு · நீண்டகால இயற்கை அழகு",
+      ctaService: "Microblading",
+    },
+    {
+      id: "studio-products",
+      image: ASSETS.editorialProductsImg,
+      alt: "EU-certified PMU pigments, golden brow calipers and sterile studio products",
+      label: "Clinical Products",
+      labelTa: "மருத்துவப் பொருட்கள்",
+      title: "EU-Certified Pigments & Gold Calipers",
+      titleTa: "EU சான்றளிக்கப்பட்ட நிறமிகள் & கருவிகள்",
+      sub: "Single-use sealed cartridges & hypoallergenic medical pigments",
+      subTa: "ஒருமுறை பயன்படுத்தும் ஊசிகள் & பாதுகாப்பான நிறமிகள்",
+      ctaService: "Free Consultation",
+    },
+    {
+      id: "academy-mastery",
+      image: ASSETS.editorialAcademyImg,
+      alt: "Browlicious PMU Academy hands-on training in Chennai",
+      label: "PMU Academy",
+      labelTa: "PMU அகாடமி",
+      title: "Accredited Live-Model Mastery",
+      titleTa: "நேரடி பயிற்சி & சான்றிதழ்",
+      sub: "500+ certified PMU artists mentored directly by Master Durga",
+      subTa: "500+ கலைஞர்கள் · நிறுவனர் துர்காவின் நேரடி வழிகாட்டல்",
+      ctaService: "Academy Discovery Call",
+    },
+  ];
 
   const allServices = Object.values(INDIVIDUAL_SERVICES);
   const signatureSlugs = [
@@ -1353,11 +1491,6 @@ function HomePage({
                 : "Natural Hair-Stroke Microblading",
           };
 
-  const scrollToPhilosophy = () => {
-    const el = document.getElementById("atelier-philosophy");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
-
   const topMarqueeWords = [
     "NANO BROWS",
     "MICROBLADING",
@@ -1378,92 +1511,193 @@ function HomePage({
   return (
     <>
       {/* ====================================================================
-          SECTION 1: FULL-BLEED CINEMATIC ROYAL DARK-PINK HERO + SCROLL-MORPH
+          SECTION 1: AIRY COUTURE SILK HERO + AUTO-CHANGING STUDIO REEL
           ==================================================================== */}
-      <div className="ed-hero-outer">
-        <section className="ed-hero-morph">
-          <BeautySilkScene theme="crimson" />
+      <section className="ed-hero-stage">
+        <BeautySilkScene theme={theme === "dark" ? "velvet" : "ivory"} />
 
-          {/* Mobile Full-Bleed Vogue Portrait Backdrop (Zero-Clutter Stunning Mobile Hero!) */}
-          <div className="ed-hero-mobile-bg" aria-hidden="true">
-            <img
-              src={ASSETS.editorialHeroImg}
-              alt=""
-              className="ed-hero-bg-img"
-            />
-            <div className="ed-hero-mobile-scrim" />
+        <div className="ed-shell ed-hero-grid">
+          <div>
+            <div className="ed-hero-badge">{t.hero.tag}</div>
+
+            <h1 className="ed-hero-h1">
+              {t.hero.headlineStart}
+              <em>{t.hero.headlineEm}</em>
+            </h1>
+
+            <p className="ed-hero-sub">{t.hero.subheadline}</p>
+
+            <div className="ed-hero-ctas">
+              <button
+                type="button"
+                className="ed-btn-rose"
+                onClick={() => onBook("Free Consultation")}
+              >
+                {t.hero.btnConsultation}
+                <ArrowUpRight size={15} />
+              </button>
+              <button
+                type="button"
+                className="ed-btn-outline-plum"
+                onClick={() => navigate("/services")}
+              >
+                {t.hero.btnTreatments}
+                <ArrowRight size={15} />
+              </button>
+            </div>
+
+            <div className="ed-hero-stats-inline">
+              <div className="ed-hero-stat">
+                <strong>5,000+</strong>
+                <span>{lang === "ta" ? "வாடிக்கையாளர்கள்" : "Happy Clients"}</span>
+              </div>
+              <div className="ed-hero-stat">
+                <strong>100%</strong>
+                <span>{lang === "ta" ? "ஸ்டெரைல் பாதுகாப்பு" : "PMU Specialization"}</span>
+              </div>
+              <div className="ed-hero-stat">
+                <strong>500+</strong>
+                <span>{lang === "ta" ? "பயிற்சி கலைஞர்கள்" : "Artists Certified"}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="ed-shell ed-hero-grid">
+          <HeroMediaShowcase slides={heroSlides} onBook={onBook} lang={lang} />
+        </div>
+      </section>
+
+      {/* ====================================================================
+          SECTION 2: INSIDE OUR BOUTIQUE — HD BRAND FILM & STUDIO PRODUCTS
+          ==================================================================== */}
+      <section className="ed-film-band" aria-label="Inside Browlicious Studio">
+        <div className="ed-shell">
+          <div className="ed-film-grid ed-reveal">
+            <div className="ed-video-frame">
+              <video
+                ref={filmRef}
+                src="/browlicious-reel.mp4"
+                poster="/browlicious-reel-poster.jpg"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+              />
+              <div className="ed-video-controls">
+                <span className="ed-video-pill">
+                  {lang === "ta"
+                    ? "பிரௌலிசியஸ் கிளினிக் · நேரடி காட்சி"
+                    : "BROWLICIOUS STUDIO FILM · HD"}
+                </span>
+                <button
+                  type="button"
+                  className="ed-video-play-btn"
+                  onClick={toggleStudioFilm}
+                  aria-label={filmPlaying ? "Pause studio film" : "Play studio film"}
+                >
+                  {filmPlaying ? <Pause size={16} /> : <Play size={16} />}
+                </button>
+              </div>
+            </div>
+
             <div>
-              <div className="ed-hero-badge">{t.hero.tag}</div>
+              <span className="ed-eyebrow">
+                {lang === "ta"
+                  ? "அண்ணா நகர் கிழக்கு · பிரத்யேக கிளினிக்"
+                  : "Inside Our Anna Nagar Boutique"}
+              </span>
+              <h2 className="ed-section-title">
+                {lang === "ta" ? (
+                  <>
+                    ஒரு சலூன் அல்ல — <em>மருத்துவ அழகு ஆலயம்.</em>
+                  </>
+                ) : (
+                  <>
+                    Designed like a quiet <em>luxury atelier.</em>
+                  </>
+                )}
+              </h2>
+              <p className="ed-lead" style={{ marginBottom: "28px" }}>
+                {lang === "ta"
+                  ? "பிரௌலிசியஸ் பர்மனென்ட் மேக்கப் கிளினிக்கிற்குள் நுழைந்தவுடன், அமைதியான தனிப்பட்ட சிகிச்சை அறை, EU சான்றளிக்கப்பட்ட நிறமிகள், தங்க அளவுகோல் கருவிகள் மற்றும் ஒருமுறை மட்டுமே பயன்படுத்தப்படும் ஸ்டெரைல் ஊசிகள் உங்கள் கண்முன்னே திறக்கப்படுகின்றன."
+                  : "Step inside Browlicious Permanent Makeup in Anna Nagar East — a calm, appointment-only travertine studio stocked exclusively with EU-certified pigments, golden-ratio calipers, medical numbing protocols, and sealed single-use cartridges opened right before your eyes."}
+              </p>
 
-              <h1 className="ed-hero-h1">
-                {t.hero.headlineStart}
-                <em>{t.hero.headlineEm}</em>
-              </h1>
-
-              <p className="ed-hero-sub">{t.hero.subheadline}</p>
-
-              <div className="ed-hero-ctas">
+              <div className="ed-action-inline">
                 <button
                   type="button"
                   className="ed-btn-rose"
-                  onClick={() => onBook("Free Consultation")}
+                  onClick={() => onBook("Private Studio Consultation")}
                 >
-                  {t.hero.btnConsultation}
+                  {lang === "ta" ? "கிளினிக் சந்திப்பு பதிவ" : "Visit Our Studio"}
                   <ArrowUpRight size={15} />
                 </button>
                 <button
                   type="button"
-                  className="ed-btn-glass"
+                  className="ed-btn-outline-plum"
                   onClick={() => navigate("/services")}
                 >
-                  {t.hero.btnTreatments}
+                  {lang === "ta" ? "அனைத்து சிகிச்சைகள்" : "Browse Treatments"}
                   <ArrowRight size={15} />
                 </button>
               </div>
-
-              <div className="ed-hero-stats-inline">
-                <div className="ed-hero-stat">
-                  <strong>5,000+</strong>
-                  <span>{lang === "ta" ? "வாடிக்கையாளர்கள்" : "Happy Clients"}</span>
-                </div>
-                <div className="ed-hero-stat">
-                  <strong>100%</strong>
-                  <span>{lang === "ta" ? "ஸ்டெரைல் பாதுகாப்பு" : "PMU Specialization"}</span>
-                </div>
-                <div className="ed-hero-stat">
-                  <strong>500+</strong>
-                  <span>{lang === "ta" ? "பயிற்சி கலைஞர்கள்" : "Artists Certified"}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="ed-hero-visual">
-              <Tilt3DCard className="ed-hero-portrait-card" maxTilt={5}>
-                <div className="ed-hero-emblem-anchor">
-                  <CircularEmblem
-                    size={104}
-                    onClick={scrollToPhilosophy}
-                    ariaLabel="Scroll to explore Browlicious"
-                  />
-                </div>
-                <div className="ed-hero-portrait-inner">
-                  <img
-                    src={ASSETS.editorialHeroImg}
-                    alt="Natural microbladed brows and soft rose lip blush at Browlicious Chennai"
-                  />
-                </div>
-              </Tilt3DCard>
-              <span className="ed-hero-whisper">
-                <ShieldCheck size={14} style={{ color: "#ff85b3" }} />
-                {t.hero.hygieneTitle} · {t.topbar.location}
-              </span>
             </div>
           </div>
-        </section>
-      </div>
+
+          {/* 2-Card Boutique Shop Interior + Clinical Products Showcase */}
+          <div className="ed-products-showcase">
+            <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
+              <div className="ed-boutique-card-media">
+                <img
+                  src={ASSETS.editorialShopBrandImg}
+                  alt="Browlicious Permanent Makeup sunlit flagship boutique interior in Anna Nagar, Chennai"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ed-boutique-card-body">
+                <span className="ed-service-cat-tag">
+                  {lang === "ta" ? "சென்னை கிளினிக்" : "Anna Nagar Flagship"}
+                </span>
+                <h3>
+                  {lang === "ta"
+                    ? "பிரௌலிசியஸ் பர்மனென்ட் மேக்கப் ஸ்டுடியோ"
+                    : "Browlicious Permanent Makeup Boutique"}
+                </h3>
+                <p>
+                  {lang === "ta"
+                    ? "இயற்கை வெளிச்சம் நிறைந்த ஆலோசனை அறை மற்றும் சுத்தமான தனிப்பட்ட சிகிச்சை படுக்கையுடன், அவசரமில்லாத முழுமையான கவனம்."
+                    : "A sunlit limestone reception, private velvet consultation lounge, and hospital-grade treatment suite where every appointment is strictly one-to-one."}
+                </p>
+              </div>
+            </Tilt3DCard>
+
+            <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
+              <div className="ed-boutique-card-media">
+                <img
+                  src={ASSETS.editorialProductsImg}
+                  alt="EU-certified PMU pigments, golden ratio brow calipers, and clinical beauty trays at Browlicious"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ed-boutique-card-body">
+                <span className="ed-service-cat-tag">
+                  {lang === "ta" ? "ஸ்டுடியோ தயாரிப்புகள் & கருவிகள்" : "Studio Products & Pigments"}
+                </span>
+                <h3>
+                  {lang === "ta"
+                    ? "EU நிறமிகள் & துல்லிய அளவீட்டு கருவிகள்"
+                    : "EU-Certified Pigments & Precision Tools"}
+                </h3>
+                <p>
+                  {lang === "ta"
+                    ? "நீலமாகவோ அல்லது சிவப்பாகவோ மாறாத ஹைபோஅலர்ஜெனிக் நிறமிகள், தங்க-விகித காலிப்பர்கள் மற்றும் மருத்துவ தர பராமரிப்பு சீரம்கள்."
+                    : "Color-stable, heavy-metal-free EU pigments, golden-ratio brow calipers, medical-grade soothing balms, and sterile trays calibrated for Indian skin undertones."}
+                </p>
+              </div>
+            </Tilt3DCard>
+          </div>
+        </div>
+      </section>
 
       {/* ====================================================================
           SECTION 2: SNAPPY 5-STAT TRUST BAR (GUARANTEED EXACT COUNTERS)
@@ -1871,10 +2105,10 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 8: ROYAL CRIMSON 3D SILK STAGE — MARQUEE + BEFORE/AFTER + POLAROIDS
+          SECTION 8: VELVET 3D SILK STAGE — MARQUEE + BEFORE/AFTER + POLAROIDS
           ==================================================================== */}
       <section className="ed-velvet-stage ed-on-dark">
-        <BeautySilkScene theme="crimson" />
+        <BeautySilkScene theme="velvet" />
 
         <div className="ed-velvet-inner">
           <div className="ed-marquee-band" aria-label="Clinic Craftsmanship">
@@ -2124,24 +2358,57 @@ function HomePage({
 function AboutPage({ navigate, onBook, t, lang }) {
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <BeautySilkScene theme="crimson" />
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.nav.home}
             </button>
             <span>/</span>
             <span>{t.about.breadcrumb}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">{t.about.eyebrow}</span>
-          <h1 className="ed-page-h1">
-            {t.about.titleStart}
-            <em>{t.about.titleEm}</em>
-          </h1>
-          <p className="ed-lead">{t.about.lead}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={t.about.eyebrow}
+        titleStart={t.about.titleStart}
+        titleEm={t.about.titleEm}
+        lead={t.about.lead}
+        chips={
+          lang === "ta"
+            ? ["8+ ஆண்டுகள் PMU அனுபவம்", "5,000+ வாடிக்கையாளர்கள்", "அண்ணா நகர் கிளினிக்"]
+            : ["8+ Years PMU Artistry", "5,000+ Clients Treated", "Anna Nagar Flagship"]
+        }
+        primaryAction={
+          <button
+            type="button"
+            className="ed-btn-rose"
+            onClick={() => onBook("Consultation with Durga")}
+          >
+            {t.about.btnBookDurga}
+          </button>
+        }
+        secondaryAction={
+          <button
+            type="button"
+            className="ed-btn-outline-plum"
+            onClick={() => navigate("/services")}
+          >
+            {lang === "ta" ? "சிகிச்சைகள்" : "Explore Treatments"}
+            <ArrowRight size={15} />
+          </button>
+        }
+        mainImage={{
+          src: ASSETS.founderImg,
+          alt: "Master Durga - Founder of Browlicious Chennai",
+        }}
+        topImage={{
+          src: ASSETS.editorialShopBrandImg,
+          alt: "Browlicious Permanent Makeup Anna Nagar Boutique",
+        }}
+        bottomImage={{
+          src: ASSETS.editorialProductsImg,
+          alt: "EU-certified pigments and golden calipers at Browlicious",
+        }}
+      />
 
       <section className="ed-alabaster-band">
         <div className="ed-shell">
@@ -2293,23 +2560,58 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
 
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.nav.home}
             </button>
             <span>/</span>
             <span>{t.servicesPage.breadcrumb}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">{t.servicesPage.eyebrow}</span>
-          <h1 className="ed-page-h1">
-            {t.servicesPage.titleStart}
-            <em>{t.servicesPage.titleEm}</em>
-          </h1>
-          <p className="ed-lead">{t.servicesPage.lead}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={t.servicesPage.eyebrow}
+        titleStart={t.servicesPage.titleStart}
+        titleEm={t.servicesPage.titleEm}
+        lead={t.servicesPage.lead}
+        chips={
+          lang === "ta"
+            ? ["14 மருத்துவ PMU சிகிச்சைகள்", "6–8 வார டச்-அப் உள்ளடக்கம்", "EU-சான்றளிக்கப்பட்ட நிறமிகள்"]
+            : ["14 Clinical PMU Treatments", "Includes 6–8 Week Touch-Up", "EU-Certified Pigments"]
+        }
+        primaryAction={
+          <button
+            type="button"
+            className="ed-btn-rose"
+            onClick={() => onBook("Free Consultation")}
+          >
+            {t.hero.btnConsultation}
+            <ArrowUpRight size={15} />
+          </button>
+        }
+        secondaryAction={
+          <button
+            type="button"
+            className="ed-btn-outline-plum"
+            onClick={() => navigate("/testimonials")}
+          >
+            {lang === "ta" ? "வாடிக்கையாளர் முடிவுகள்" : "Healed Results"}
+            <ArrowRight size={15} />
+          </button>
+        }
+        mainImage={{
+          src: ASSETS.editorialHeroImg,
+          alt: "Natural microbladed brows and soft rose lip blush at Browlicious",
+        }}
+        topImage={{
+          src: ASSETS.editorialProductsImg,
+          alt: "EU pigments, golden calipers and sterile studio products",
+        }}
+        bottomImage={{
+          src: ASSETS.editorialLipsImg,
+          alt: "Soft rose lip blush permanent makeup artistry",
+        }}
+      />
 
       <section className="ed-alabaster-band">
         <div className="ed-shell">
@@ -2417,6 +2719,59 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
               </table>
             </div>
           </div>
+
+          {/* Visual Boutique & Studio Products Band inside Services Page */}
+          <div className="ed-products-showcase" style={{ marginTop: "76px" }}>
+            <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
+              <div className="ed-boutique-card-media">
+                <img
+                  src={ASSETS.editorialShopBrandImg}
+                  alt="Browlicious Permanent Makeup treatment boutique in Anna Nagar"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ed-boutique-card-body">
+                <span className="ed-service-cat-tag">
+                  {lang === "ta" ? "தனிப்பட்ட சிகிச்சை அறை" : "Private Clinical Suite"}
+                </span>
+                <h3>
+                  {lang === "ta"
+                    ? "பிரௌலிசியஸ் பர்மனென்ட் மேக்கப் கிளினிக்"
+                    : "Calm, One-to-One Boutique Environment"}
+                </h3>
+                <p>
+                  {lang === "ta"
+                    ? "கூட்டமில்லாத அமைதியான அண்ணா நகர் கிளினிக்கில் ஒவ்வொரு வடிவமைப்பும் முழு கவனத்துடன் செய்யப்படுகிறது."
+                    : "No noisy salon chairs. Every consultation, mapping, and procedure happens privately inside our sunlit Anna Nagar sanctuary."}
+                </p>
+              </div>
+            </Tilt3DCard>
+
+            <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
+              <div className="ed-boutique-card-media">
+                <img
+                  src={ASSETS.editorialProductsImg}
+                  alt="Medical-grade pigments, golden ratio calipers and single-use tools"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ed-boutique-card-body">
+                <span className="ed-service-cat-tag">
+                  {lang === "ta" ? "நிறமிகள் & ஸ்டெரைல் கருவிகள்" : "Medical Products & Safety"}
+                </span>
+                <h3>
+                  {lang === "ta"
+                    ? "ஒருமுறை பயன்படுத்தும் ஊசிகள் & EU நிறமிகள்"
+                    : "Single-Use Cartridges & EU Pigments"}
+                </h3>
+                <p>
+                  {lang === "ta"
+                    ? "உங்கள் கண்முன்னே திறக்கப்படும் புதிய ஸ்டெரைல் ஊசிகள் மற்றும் இந்திய சருமத்திற்கு ஏற்ற நிறமிகள்."
+                    : "Every needle cartridge is unsealed in front of you, paired with hypoallergenic EU pigments selected for graceful long-term healing."}
+                </p>
+              </div>
+            </Tilt3DCard>
+          </div>
         </div>
       </section>
     </div>
@@ -2429,9 +2784,9 @@ function ServicesDirectoryPage({ navigate, onBook, t, lang }) {
 function IndividualServicePage({ service, navigate, onBook, t, lang }) {
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.individualService.breadcrumbHome}
             </button>
@@ -2441,14 +2796,41 @@ function IndividualServicePage({ service, navigate, onBook, t, lang }) {
             </button>
             <span>/</span>
             <span>{service.name}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">
-            {service.category} · {t.individualService.clinicSub}
-          </span>
-          <h1 className="ed-page-h1">{service.headline}</h1>
-          <p className="ed-lead">{service.intro}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={`${service.category} · ${t.individualService.clinicSub}`}
+        titleStart={service.headline}
+        lead={service.intro}
+        chips={[service.price, service.duration, service.painLevel.split("(")[0].trim()]}
+        primaryAction={
+          <button
+            type="button"
+            className="ed-btn-rose"
+            onClick={() => onBook(service.name)}
+          >
+            {service.cta || t.individualService.bookThisService}
+            <ArrowUpRight size={15} />
+          </button>
+        }
+        secondaryAction={
+          <button
+            type="button"
+            className="ed-btn-outline-plum"
+            onClick={() => navigate("/services")}
+          >
+            {lang === "ta" ? "அனைத்து சிகிச்சைகள்" : "All Treatments"}
+          </button>
+        }
+        mainImage={{ src: service.image, alt: service.name }}
+        topImage={{
+          src: ASSETS.editorialShopBrandImg,
+          alt: "Browlicious Permanent Makeup Clinic Anna Nagar",
+        }}
+        bottomImage={{
+          src: ASSETS.editorialProductsImg,
+          alt: "Sterile clinical PMU instruments and EU pigments",
+        }}
+      />
 
       <section className="ed-alabaster-band">
         <div className="ed-shell">
@@ -2583,23 +2965,48 @@ function JourneyAftercarePage({ navigate, onBook, t, lang }) {
 
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.nav.home}
             </button>
             <span>/</span>
             <span>{t.journey.breadcrumb}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">{t.journey.eyebrow}</span>
-          <h1 className="ed-page-h1">
-            {t.journey.titleStart}
-            <em>{t.journey.titleEm}</em>
-          </h1>
-          <p className="ed-lead">{t.journey.lead}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={t.journey.eyebrow}
+        titleStart={t.journey.titleStart}
+        titleEm={t.journey.titleEm}
+        lead={t.journey.lead}
+        chips={
+          lang === "ta"
+            ? ["7-படி செயல்முறை", "மருத்துவ பராமரிப்பு கிட்", "6–8 வார டச்-அப்"]
+            : ["7-Step Clinical Process", "Written Aftercare Balm", "6–8 Week Perfecting Visit"]
+        }
+        primaryAction={
+          <button
+            type="button"
+            className="ed-btn-rose"
+            onClick={() => onBook("Free Consultation")}
+          >
+            {t.hero.btnConsultation}
+            <ArrowUpRight size={15} />
+          </button>
+        }
+        mainImage={{
+          src: ASSETS.editorialBrowsImg,
+          alt: "Healed hair-stroke microbladed brows",
+        }}
+        topImage={{
+          src: ASSETS.editorialProductsImg,
+          alt: "Clinical PMU balm and mapping tools",
+        }}
+        bottomImage={{
+          src: ASSETS.editorialSanctuaryImg,
+          alt: "Browlicious private treatment room",
+        }}
+      />
 
       <section className="ed-horizon-section">
         <div className="ed-shell">
@@ -2732,24 +3139,59 @@ function AcademyPage({ navigate, onBook, t, lang }) {
 
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <BeautySilkScene theme="crimson" />
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.nav.home}
             </button>
             <span>/</span>
             <span>{t.academy.breadcrumb}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">{t.academy.eyebrow}</span>
-          <h1 className="ed-page-h1">
-            {t.academy.titleStart}
-            <em>{t.academy.titleEm}</em>
-          </h1>
-          <p className="ed-lead">{t.academy.lead}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={t.academy.eyebrow}
+        titleStart={t.academy.titleStart}
+        titleEm={t.academy.titleEm}
+        lead={t.academy.lead}
+        chips={
+          lang === "ta"
+            ? ["6 சான்றளிக்கப்பட்ட படிப்புகள்", "நேரடி மனித மாடல்கள்", "தொழில்முறை ஸ்டார்ட்டர் கிட்"]
+            : ["6 Accredited Courses", "Supervised Live Models", "Pro Starter Kit & Mentorship"]
+        }
+        primaryAction={
+          <a
+            href={`${CLINIC_INFO.whatsappUrl}?text=${encodeURIComponent(
+              "Hello Browlicious Academy! Please send me the PMU course prospectus and upcoming batch dates.",
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+            className="ed-btn-rose"
+          >
+            {t.academy.btnProspectus}
+          </a>
+        }
+        secondaryAction={
+          <button
+            type="button"
+            className="ed-btn-outline-plum"
+            onClick={() => onBook("Academy Discovery Call")}
+          >
+            {t.academy.btnDiscovery}
+          </button>
+        }
+        mainImage={{
+          src: ASSETS.editorialAcademyImg,
+          alt: "Master Durga mentoring students at Browlicious PMU Academy Chennai",
+        }}
+        topImage={{
+          src: ASSETS.editorialProductsImg,
+          alt: "Golden ratio calipers, practice latex, and EU pigments starter kit",
+        }}
+        bottomImage={{
+          src: ASSETS.editorialShopBrandImg,
+          alt: "Browlicious Permanent Makeup training clinic in Anna Nagar",
+        }}
+      />
 
       <section className="ed-alabaster-band">
         <div className="ed-shell">
@@ -2833,7 +3275,60 @@ function AcademyPage({ navigate, onBook, t, lang }) {
             ))}
           </div>
 
-          <div className="ed-editorial-box" style={{ maxWidth: "840px", margin: "64px auto 0" }}>
+          {/* Visual Pro Starter Kit & Boutique Training Suite Showcase */}
+          <div className="ed-products-showcase" style={{ marginTop: "68px" }}>
+            <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
+              <div className="ed-boutique-card-media">
+                <img
+                  src={ASSETS.editorialProductsImg}
+                  alt="Professional PMU student starter kit with golden calipers, latex skins, and EU pigments"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ed-boutique-card-body">
+                <span className="ed-service-cat-tag">
+                  {lang === "ta" ? "மாணவர் பயிற்சி கிட்" : "Included Clinical Tools"}
+                </span>
+                <h3>
+                  {lang === "ta"
+                    ? "தொழில்முறை PMU ஸ்டார்ட்டர் கிட் & லேடெக்ஸ் பயிற்சி"
+                    : "Hands-On Calipers, Pigments & Latex Mastery"}
+                </h3>
+                <p>
+                  {lang === "ta"
+                    ? "கோல்டன் ரேஷியோ காலிப்பர்கள், உயர்தர EU நிறமிகள் மற்றும் நடைமுறை பயிற்சி கருவிகளுடன் முதல் நாளிலிருந்தே பயிற்சி."
+                    : "Train from day one with golden-ratio brow calipers, authentic EU pigments, practice skins, and clinical hygiene trays before advancing to live models."}
+                </p>
+              </div>
+            </Tilt3DCard>
+
+            <Tilt3DCard className="ed-boutique-card ed-scroll-card" maxTilt={3}>
+              <div className="ed-boutique-card-media">
+                <img
+                  src={ASSETS.editorialShopBrandImg}
+                  alt="Browlicious Permanent Makeup flagship training clinic in Anna Nagar"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ed-boutique-card-body">
+                <span className="ed-service-cat-tag">
+                  {lang === "ta" ? "நேரடி கிளினிக் பயிற்சி" : "Real Clinic Training Floor"}
+                </span>
+                <h3>
+                  {lang === "ta"
+                    ? "உண்மையான மருத்துவ சூழலில் நேரடி பயிற்சி"
+                    : "Learn Inside a Working Luxury Clinic"}
+                </h3>
+                <p>
+                  {lang === "ta"
+                    ? "ஹோட்டல் அரங்குகளில் அல்ல — அண்ணா நகர் பிரௌலிசியஸ் கிளினிக்கின் நேரடி சிகிச்சை அறையில் சிறிய குழு பயிற்சி."
+                    : "Small intimate batches held inside our working Anna Nagar clinic so you experience authentic consultation flow, sterile prep, and live client care."}
+                </p>
+              </div>
+            </Tilt3DCard>
+          </div>
+
+          <div className="ed-editorial-box" style={{ maxWidth: "840px", margin: "68px auto 0" }}>
             <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "28px", fontWeight: 400, margin: "0 0 12px" }}>
               {t.academy.isForMeTitle}
             </h3>
@@ -2900,23 +3395,50 @@ function TestimonialsPage({
 
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.nav.home}
             </button>
             <span>/</span>
             <span>{lang === "ta" ? "வாடிக்கையாளர் மாற்றங்கள்" : "Transformations"}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">{t.beforeAfter.eyebrow}</span>
-          <h1 className="ed-page-h1">{t.beforeAfter.title}</h1>
-          <p className="ed-lead">{t.beforeAfter.desc}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={t.beforeAfter.eyebrow}
+        titleStart={t.beforeAfter.title}
+        lead={t.beforeAfter.desc}
+        chips={
+          lang === "ta"
+            ? ["உண்மையான கிளினிக் முடிவுகள்", "குணமடைந்த பின் புகைப்படங்கள்", "5,000+ மகிழ்ச்சியான வாடிக்கையாளர்கள்"]
+            : ["Real Healed Clinic Results", "Unfiltered Photography", "5,000+ Happy Clients"]
+        }
+        primaryAction={
+          <button
+            type="button"
+            className="ed-btn-rose"
+            onClick={() => onBook("Free Consultation")}
+          >
+            {t.hero.btnConsultation}
+            <ArrowUpRight size={15} />
+          </button>
+        }
+        mainImage={{
+          src: ASSETS.testimonialBrowsResultImg,
+          alt: "Healed microblading brow transformation at Browlicious",
+        }}
+        topImage={{
+          src: ASSETS.testimonialLipsResultImg,
+          alt: "Healed lip blush transformation at Browlicious",
+        }}
+        bottomImage={{
+          src: ASSETS.testimonialEyelinerCloseupImg,
+          alt: "Healed permanent lash-line eyeliner result",
+        }}
+      />
 
       <section className="ed-velvet-stage ed-on-dark">
-        <BeautySilkScene theme="crimson" />
+        <BeautySilkScene theme="velvet" />
         <div className="ed-velvet-inner ed-transformations-band">
           <div className="ed-shell">
             <div className="ed-ba-layout">
@@ -2988,23 +3510,38 @@ function BlogPage({ navigate, onBook, t, lang }) {
 
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.nav.home}
             </button>
             <span>/</span>
             <span>{t.blogPage.breadcrumb}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">{t.blogPage.eyebrow}</span>
-          <h1 className="ed-page-h1">
-            {t.blogPage.titleStart}
-            <em>{t.blogPage.titleEm}</em>
-          </h1>
-          <p className="ed-lead">{t.blogPage.lead}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={t.blogPage.eyebrow}
+        titleStart={t.blogPage.titleStart}
+        titleEm={t.blogPage.titleEm}
+        lead={t.blogPage.lead}
+        chips={
+          lang === "ta"
+            ? ["புருவம் & உதடு வழிகாட்டிகள்", "PMU தொழில் கட்டுரைகள்", "12-வார அழகு இதழ்"]
+            : ["Brow & Lip Guides", "PMU Career Insights", "12-Week Beauty Journal"]
+        }
+        mainImage={{
+          src: ASSETS.editorialHeroImg,
+          alt: "Browlicious Beauty Editorial Journal",
+        }}
+        topImage={{
+          src: ASSETS.editorialAcademyImg,
+          alt: "Becoming a PMU artist in Chennai",
+        }}
+        bottomImage={{
+          src: ASSETS.editorialProductsImg,
+          alt: "Pigment chemistry and aftercare products",
+        }}
+      />
 
       <section className="ed-alabaster-band">
         <div className="ed-shell">
@@ -3226,23 +3763,55 @@ function ContactPage({ navigate, t, lang }) {
 
   return (
     <div>
-      <section className="ed-page-hero ed-on-dark">
-        <div className="ed-shell ed-page-hero-inner">
-          <nav className="ed-breadcrumb" aria-label="Breadcrumb">
+      <VisualSubpageHero
+        breadcrumb={
+          <>
             <button type="button" onClick={() => navigate("/")}>
               {t.nav.home}
             </button>
             <span>/</span>
             <span>{t.contact.breadcrumb}</span>
-          </nav>
-          <span className="ed-eyebrow ed-eyebrow-light">{t.contact.eyebrow}</span>
-          <h1 className="ed-page-h1">
-            {t.contact.titleStart}
-            <em>{t.contact.titleEm}</em>
-          </h1>
-          <p className="ed-lead">{t.contact.lead}</p>
-        </div>
-      </section>
+          </>
+        }
+        eyebrow={t.contact.eyebrow}
+        titleStart={t.contact.titleStart}
+        titleEm={t.contact.titleEm}
+        lead={t.contact.lead}
+        chips={
+          lang === "ta"
+            ? ["அண்ணா நகர் கிழக்கு, சென்னை", "10:00 AM – 8:00 PM", "முன்பதிவு மட்டும்"]
+            : ["Anna Nagar East, Chennai", "10:00 AM – 8:00 PM", "Private Appointments Only"]
+        }
+        primaryAction={
+          <a href={`tel:${CLINIC_INFO.phoneCall}`} className="ed-btn-rose">
+            <Phone size={15} />
+            {CLINIC_INFO.phone}
+          </a>
+        }
+        secondaryAction={
+          <a
+            href={CLINIC_INFO.mapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="ed-btn-outline-plum"
+          >
+            <MapPin size={15} />
+            {lang === "ta" ? "கூகுள் மேப்" : "Google Maps"}
+          </a>
+        }
+        mainImage={{
+          src: ASSETS.editorialShopBrandImg,
+          alt: "Browlicious Permanent Makeup Anna Nagar East Clinic",
+        }}
+        topImage={{
+          src: ASSETS.editorialSanctuaryImg,
+          alt: "Browlicious sunlit private suite",
+        }}
+        bottomImage={{
+          src: ASSETS.editorialProductsImg,
+          alt: "Clinical PMU products and consultation desk",
+        }}
+      />
 
       <section className="ed-alabaster-band">
         <div className="ed-shell">
