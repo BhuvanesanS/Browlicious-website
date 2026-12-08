@@ -11,6 +11,20 @@ import editorialProductsImg from "./assets/editorial-products.jpg";
 import editorialSanctuaryImg from "./assets/editorial-sanctuary.jpg";
 import editorialShopBrandImg from "./assets/editorial-shop-brand.jpg";
 import editorialShopPortraitImg from "./assets/editorial-shop-portrait.jpg";
+import refAboutArtistImg from "./assets/ref-about-artist.jpg";
+import refBbGlowImg from "./assets/ref-bb-glow.jpg";
+import refBrowliciousLogoImg from "./assets/ref-browlicious-logo.png";
+import refClinicInteriorImg from "./assets/ref-clinic-interior.png";
+import refFooterCtaImg from "./assets/ref-footer-cta.png";
+import refLipBlushingImg from "./assets/ref-lip-blushing.jpg";
+import refMicrobladingCardImg from "./assets/ref-microblading-card.jpg";
+import refMicrobladingHeroImg from "./assets/ref-microblading-hero.png";
+import refOmbreCardImg from "./assets/ref-ombre-card.png";
+import refPromoBannerImg from "./assets/ref-promo-banner.png";
+import refReceptionHeroImg from "./assets/ref-reception-hero.png";
+import refSmpImg from "./assets/ref-smp.jpg";
+import refTreatmentBannerImg from "./assets/ref-treatment-banner.jpg";
+import refWingedEyelinerImg from "./assets/ref-winged-eyeliner.jpg";
 import founderImg from "./assets/founder.jpg";
 import galleryThreeImg from "./assets/gallery-3.jpeg";
 import galleryFourImg from "./assets/gallery-4.png";
@@ -59,6 +73,20 @@ export const ASSETS = {
   editorialSanctuaryImg,
   editorialShopBrandImg,
   editorialShopPortraitImg,
+  refAboutArtistImg,
+  refBbGlowImg,
+  refBrowliciousLogoImg,
+  refClinicInteriorImg,
+  refFooterCtaImg,
+  refLipBlushingImg,
+  refMicrobladingCardImg,
+  refMicrobladingHeroImg,
+  refOmbreCardImg,
+  refPromoBannerImg,
+  refReceptionHeroImg,
+  refSmpImg,
+  refTreatmentBannerImg,
+  refWingedEyelinerImg,
   founderImg,
   galleryThreeImg,
   galleryFourImg,
@@ -99,7 +127,7 @@ export const INDIVIDUAL_SERVICES = {
     cta: "Book your brow consultation",
     seoTitle:
       "Microblading in Chennai | Natural Hair-Stroke Brows | Browlicious",
-    image: editorialBrowsImg,
+    image: refMicrobladingCardImg,
     showBrowComparison: true,
   },
   "ombre-brows": {
@@ -123,7 +151,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1 / 5 (Mild Sensation)",
     cta: "Book your ombre brow consultation",
     seoTitle: "Ombre Powder Brows in Chennai | Browlicious",
-    image: aboutImg,
+    image: refOmbreCardImg,
     showBrowComparison: true,
   },
   "combination-brows": {
@@ -146,7 +174,7 @@ export const INDIVIDUAL_SERVICES = {
     cta: "Book your combination brow consultation",
     seoTitle:
       "Combination Brows in Chennai | Microblading and Shading | Browlicious",
-    image: editorialHeroImg,
+    image: refMicrobladingHeroImg,
     showBrowComparison: true,
   },
   "lip-blush": {
@@ -168,7 +196,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1.5 / 5 (Topical Anesthetic)",
     cta: "Book your lip blush consultation",
     seoTitle: "Lip Blush in Chennai | Permanent Lip Tint | Browlicious",
-    image: editorialLipsImg,
+    image: refLipBlushingImg,
   },
   "dark-lip-correction": {
     slug: "dark-lip-correction",
@@ -212,7 +240,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1 / 5 (Very Gentle)",
     cta: "Book your cheek blush consultation",
     seoTitle: "Permanent Cheek Blush in Chennai | Browlicious",
-    image: editorialProductsImg,
+    image: refBbGlowImg,
   },
   eyeliner: {
     slug: "eyeliner",
@@ -233,7 +261,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1 / 5 (Ophthalmic Numbing Gel)",
     cta: "Book your permanent eyeliner consultation",
     seoTitle: "Permanent Eyeliner in Chennai | Browlicious",
-    image: galleryFourImg,
+    image: refWingedEyelinerImg,
   },
   "smp-men": {
     slug: "smp-men",
@@ -254,7 +282,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "2 / 5 (Mild Sensation)",
     cta: "Book your male SMP consultation",
     seoTitle: "Scalp Micropigmentation for Men in Chennai | Browlicious",
-    image: pmuServiceImg,
+    image: refSmpImg,
   },
   "smp-women": {
     slug: "smp-women",
@@ -276,7 +304,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1.5 / 5",
     cta: "Book your female SMP consultation",
     seoTitle: "Scalp Micropigmentation for Women in Chennai | Browlicious",
-    image: pmuServiceImg,
+    image: refSmpImg,
   },
   paramedical: {
     slug: "paramedical",
@@ -299,7 +327,7 @@ export const INDIVIDUAL_SERVICES = {
     cta: "Book a confidential paramedical consultation",
     seoTitle:
       "Paramedical Tattooing in Chennai | Skin Restoration | Browlicious",
-    image: editorialSanctuaryImg,
+    image: refClinicInteriorImg,
   },
   "vitiligo-camouflage": {
     slug: "vitiligo-camouflage",
@@ -428,7 +456,7 @@ export const ACADEMY_COURSES = [
     target: "Microblading, ombre, combination brows — designed for beginners.",
     curriculum:
       "Microblading, ombre, combination brows, brow mapping, pigment colour theory, clinical hygiene, and live model practice.",
-    image: editorialBrowsImg,
+    image: refMicrobladingHeroImg,
   },
   {
     slug: "lips-and-eyeliner",
@@ -440,7 +468,7 @@ export const ACADEMY_COURSES = [
     target: "Lip blush, dark lip correction, eyeliner, and cheek blush artistry.",
     curriculum:
       "Lip blush, dark lip correction, permanent eyeliner, cheek blush, undertone neutralization, and supervised model work.",
-    image: lipBlushImg,
+    image: refLipBlushingImg,
   },
   {
     slug: "smp-masterclass",
@@ -452,7 +480,7 @@ export const ACADEMY_COURSES = [
     target: "Male and female scalp micropigmentation training for all levels.",
     curriculum:
       "Male and female scalp micropigmentation, hairline design, crown density, scar blending, and needle calibration.",
-    image: pmuServiceImg,
+    image: refSmpImg,
   },
   {
     slug: "paramedical-tattooing",
