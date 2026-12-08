@@ -403,40 +403,167 @@ export const BROW_COMPARISON_TABLE = [
 // Academy Courses Matrix
 export const ACADEMY_COURSES = [
   {
-    name: "Foundation Brows",
+    slug: "foundation-brows",
+    name: "Foundation Brows Mastery",
     covers: "Microblading, ombre, combination brows",
-    duration: "5 Days",
-    level: "Beginner",
+    duration: "5 Days · Live Models",
+    level: "Beginner Friendly",
+    investment: "Enquire for Batch Fee",
+    target:
+      "Aspiring PMU artists, makeup artists, and beauty professionals seeking mastery over golden-ratio hair-stroke & powder brow design.",
+    curriculum:
+      "Golden-ratio brow mapping, skin anatomy, colour theory, microblading strokes, digital ombre shading, sterile setup, and supervised live human model practice.",
+    image: browTreatmentImg,
   },
   {
-    name: "Lips and Eyeliner",
+    slug: "lips-and-eyeliner",
+    name: "Lips & Eyeliner Artistry",
     covers: "Lip blush, dark lip correction, eyeliner, cheek blush",
-    duration: "4 Days",
-    level: "Beginner/intermediate",
+    duration: "4 Days · Live Models",
+    level: "Beginner / Intermediate",
+    investment: "Enquire for Batch Fee",
+    target:
+      "Artists ready to expand into high-demand Indian undertone lip neutralization, blush tinting, and crisp lash-line enhancement.",
+    curriculum:
+      "Melanin-rich dark lip neutralization protocols, pastel lip blush layering, ophthalmic safety for classic/lash-line eyeliner, and cheek blush diffusion.",
+    image: lipBlushImg,
   },
   {
+    slug: "smp-masterclass",
     name: "SMP Masterclass",
     covers: "Male and female scalp micropigmentation",
-    duration: "3 Days",
-    level: "All levels",
+    duration: "3 Days · Hands-On",
+    level: "All Levels",
+    investment: "Enquire for Batch Fee",
+    target:
+      "Aestheticians, clinic practitioners, and PMU artists building a high-ticket hairline & density restoration practice.",
+    curriculum:
+      "Natural hairline architecture, Norwood-scale density layering, female diffuse partline camouflage, scar blending, and needle depth calibration.",
+    image: pmuServiceImg,
   },
   {
+    slug: "paramedical-tattooing",
     name: "Paramedical Tattooing",
     covers: "Scars, stretch marks, vitiligo, areola reconstruction",
-    duration: "4 Days",
+    duration: "4 Days · Clinical",
     level: "Advanced",
+    investment: "Enquire for Batch Fee",
+    target:
+      "Experienced PMU specialists and clinical nurses looking to offer life-changing medical skin restoration.",
+    curriculum:
+      "Custom skin-tone pigment blending, stable vitiligo & stretch mark camouflage, surgical scar softening, and 3D post-mastectomy areola shading.",
+    image: aboutImg,
   },
   {
-    name: "Corrective and Colour Theory",
+    slug: "corrective-colour-theory",
+    name: "Corrective & Colour Theory",
     covers: "Fixing old work, colour correction & neutralization",
-    duration: "2 Days",
+    duration: "2 Days · Intensive",
     level: "Advanced",
+    investment: "Enquire for Batch Fee",
+    target:
+      "Practising artists who want complete mastery over neutralizing grey, blue, red, or botched legacy permanent makeup.",
+    curriculum:
+      "Pigment chemistry, Fitzpatrick undertone diagnostics, colour-wheel neutralization formulas, saline lightening strategy, and realistic client assessment.",
+    image: testimonialBrowsResultImg,
   },
   {
-    name: "Mentorship and Refresher",
+    slug: "mentorship-refresher",
+    name: "1-on-1 Mentorship & Refresher",
     covers: "One-to-one practice for qualified artists",
-    duration: "Flexible (1-2 Days)",
-    level: "Qualified artists",
+    duration: "Flexible (1–2 Days)",
+    level: "Qualified Artists",
+    investment: "Custom Private Plan",
+    target:
+      "Certified artists wanting side-by-side troubleshooting with Master Durga on retention, speed, mapping symmetry, or clinic branding.",
+    curriculum:
+      "Bespoke live-model audit, hand pressure & machine angle correction, photography & portfolio styling, and Chennai luxury clinic positioning.",
+    image: academyImg,
+  },
+];
+
+// Client Transformation Stories for Interactive Polaroid Stack & Testimonials Page
+export const TRANSFORMATION_STORIES = [
+  {
+    id: "story-brows-combo",
+    client: "Priya R.",
+    location: "Anna Nagar, Chennai",
+    treatment: "Combination Brows",
+    slug: "combination-brows",
+    healedTime: "Healed 8 Weeks",
+    image: testimonialBrowsResultImg,
+    quoteEn:
+      "I stopped spending 20 minutes drawing my brows every morning. Even up close, nobody can tell it isn't my natural brow hair.",
+    quoteTa:
+      "தினமும் காலையில் புருவம் வரையும் நேரம் முழுமையாக மிச்சமானது. அருகில் பார்த்தாலும் இயற்கையான புருவம் போலவே உள்ளது.",
+  },
+  {
+    id: "story-lips-neutral",
+    client: "Ananya S.",
+    location: "Adyar, Chennai",
+    treatment: "Dark Lip Correction & Blush",
+    slug: "dark-lip-correction",
+    healedTime: "Healed After 2 Sessions",
+    image: testimonialLipsResultImg,
+    quoteEn:
+      "My two-tone pigmentation bothered me for years. Durga neutralized it gently into the healthiest, softest rosy tone.",
+    quoteTa:
+      "பல வருடங்களாக இருந்த உதட்டுக் கருமை மென்மையாக நீங்கி, இயல்பான ஆரோக்கியமான ரோஸ் நிறம் கிடைத்துள்ளது.",
+  },
+  {
+    id: "story-eyeliner",
+    client: "Divya K.",
+    location: "Nungambakkam, Chennai",
+    treatment: "Lash-Line Eyeliner",
+    slug: "eyeliner",
+    healedTime: "Healed 6 Weeks",
+    image: testimonialEyelinerCloseupImg,
+    quoteEn:
+      "Zero smudging in Chennai humidity! My eyes look wide awake and subtly defined from the moment I wake up.",
+    quoteTa:
+      "சென்னை வெயிலிலும் கலையாத அழகான கண் மை. காலையில் எழுந்தவுடனேயே கண்கள் பளிச்சென்று தெரிகின்றன.",
+  },
+  {
+    id: "story-microblading",
+    client: "Meera N.",
+    location: "Kilpauk, Chennai",
+    treatment: "Nano Hair-Stroke Microblading",
+    slug: "microblading",
+    healedTime: "Healed 10 Weeks",
+    image: testimonialBrowsNaturalImg,
+    quoteEn:
+      "The golden-ratio mapping took time and patience — nothing started until I loved the pencil preview. Pure perfection.",
+    quoteTa:
+      "கோல்டன் ரேஷியோ அளவீடு செய்து என் முழு சம்மதத்திற்குப் பிறகே செய்தார்கள். மிகுந்த நேர்த்தி மற்றும் சுகாதாரம்.",
+  },
+  {
+    id: "story-clinic-experience",
+    client: "Shruti V.",
+    location: "Velachery, Chennai",
+    treatment: "Ombre Powder Brows",
+    slug: "ombre-brows",
+    healedTime: "Healed 12 Weeks",
+    image: testimonialBrowsClinicImg,
+    quoteEn:
+      "The clinic feels like a private European atelier. Single-use sealed needles opened right before my eyes gave me total peace of mind.",
+    quoteTa:
+      "மிகவும் சுத்தமான ஸ்டெரைல் கிளினிக். என் முன்னிலையிலேயே புதிய ஊசிகளைத் திறந்து பயன்படுத்தியது மிகுந்த நம்பிக்கையைத் தந்தது.",
+  },
+];
+
+// Academy Specific FAQs
+export const ACADEMY_FAQS = [
+  {
+    q: "Do I need prior makeup or medical experience to join Foundation Brows?",
+    a: "No prior PMU experience is required for Foundation Brows. We start from skin anatomy, hygiene, golden-ratio mapping, and latex mastery before progressing to supervised live models.",
+  },
+  {
+    q: "Will I work on real live models during training?",
+    a: "Yes. Every core course includes supervised live-model practice inside our Anna Nagar clinic so you graduate with genuine hands-on confidence, not just theory.",
+  },
+  {
+    q: "What happens after I complete the course?",
+    a: "You receive accredited certification plus ongoing mentorship directly from Master Durga for healed-result reviews, pigment selection, and launching your PMU career.",
   },
 ];
 
