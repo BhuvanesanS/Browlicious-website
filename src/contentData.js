@@ -7,7 +7,10 @@ import editorialAcademyImg from "./assets/editorial-academy.jpg";
 import editorialBrowsImg from "./assets/editorial-brows.jpg";
 import editorialHeroImg from "./assets/editorial-hero.jpg";
 import editorialLipsImg from "./assets/editorial-lips.jpg";
+import editorialProductsImg from "./assets/editorial-products.jpg";
 import editorialSanctuaryImg from "./assets/editorial-sanctuary.jpg";
+import editorialShopBrandImg from "./assets/editorial-shop-brand.jpg";
+import editorialShopPortraitImg from "./assets/editorial-shop-portrait.jpg";
 import founderImg from "./assets/founder.jpg";
 import galleryThreeImg from "./assets/gallery-3.jpeg";
 import galleryFourImg from "./assets/gallery-4.png";
@@ -52,7 +55,10 @@ export const ASSETS = {
   editorialBrowsImg,
   editorialHeroImg,
   editorialLipsImg,
+  editorialProductsImg,
   editorialSanctuaryImg,
+  editorialShopBrandImg,
+  editorialShopPortraitImg,
   founderImg,
   galleryThreeImg,
   galleryFourImg,
@@ -206,7 +212,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1 / 5 (Very Gentle)",
     cta: "Book your cheek blush consultation",
     seoTitle: "Permanent Cheek Blush in Chennai | Browlicious",
-    image: galleryThreeImg,
+    image: editorialProductsImg,
   },
   eyeliner: {
     slug: "eyeliner",
@@ -422,7 +428,7 @@ export const ACADEMY_COURSES = [
     target: "Microblading, ombre, combination brows — designed for beginners.",
     curriculum:
       "Microblading, ombre, combination brows, brow mapping, pigment colour theory, clinical hygiene, and live model practice.",
-    image: browTreatmentImg,
+    image: editorialBrowsImg,
   },
   {
     slug: "lips-and-eyeliner",
@@ -470,7 +476,7 @@ export const ACADEMY_COURSES = [
     target: "Fixing old work, colour correction and neutralization for advanced artists.",
     curriculum:
       "Fixing old PMU work, colour correction, neutralization chemistry, Fitzpatrick undertone diagnostics, and lightening.",
-    image: testimonialBrowsResultImg,
+    image: editorialProductsImg,
   },
   {
     slug: "mentorship-refresher",
