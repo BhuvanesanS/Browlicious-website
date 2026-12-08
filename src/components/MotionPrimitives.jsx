@@ -9,7 +9,6 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * useLenisScroll
  * Silky editorial inertial scrolling synchronized with GSAP ScrollTrigger.
- * Automatically pauses when modals or mobile drawers are open and cleans up fully.
  */
 export function useLenisScroll(locked) {
   const lenisRef = useRef(null);
@@ -23,13 +22,13 @@ export function useLenisScroll(locked) {
     if (prefersReducedMotion) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.18,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.35,
     });
 
     lenisRef.current = lenis;
@@ -51,11 +50,8 @@ export function useLenisScroll(locked) {
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (locked) {
-      lenis.stop();
-    } else {
-      lenis.start();
-    }
+    if (locked) lenis.stop();
+    else lenis.start();
   }, [locked]);
 
   return lenisRef;
@@ -63,7 +59,13 @@ export function useLenisScroll(locked) {
 
 /**
  * useEditorialReveal
- * Orchestrates GSAP ScrollTrigger reveals for all `.ed-reveal` elements inside a container.
+ * Orchestrates rich beauty-magazine GSAP ScrollTrigger animations:
+ * - `.ed-reveal`: smooth upward editorial glide
+ * - `.ed-curtain`: silk clip-path image curtain unveil + gentle zoom settle
+ * - `.ed-parallax-img`: continuous scrubbed scroll parallax inside frames
+ * - `.ed-count`: animated stat counter on scroll entry
+ * - `.ed-journey-progress-fill`: scroll-scrubbed 7-step timeline line draw
+ * - `.ed-hero-float`: scroll-linked hero frame parallax lift
  */
 export function useEditorialReveal(containerRef, routeKey) {
   useEffect(() => {
@@ -78,11 +80,11 @@ export function useEditorialReveal(containerRef, routeKey) {
     if (prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      const targets = el.querySelectorAll(".ed-reveal");
-      targets.forEach((node) => {
+      // 1. Smooth editorial block reveals
+      el.querySelectorAll(".ed-reveal").forEach((node) => {
         gsap.fromTo(
           node,
-          { y: 34, opacity: 0 },
+          { y: 36, opacity: 0 },
           {
             y: 0,
             opacity: 1,
@@ -97,11 +99,125 @@ export function useEditorialReveal(containerRef, routeKey) {
           },
         );
       });
+
+      // 2. Silk clip-path curtain unveils for photography
+      el.querySelectorAll(".ed-curtain").forEach((frame) => {
+        const img = frame.querySelector("img");
+        gsap.fromTo(
+          frame,
+          { clipPath: "inset(10% 0% 0% 0% round 16px)", opacity: 0.35 },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 16px)",
+            opacity: 1,
+            duration: 1.05,
+            ease: "power3.out",
+            clearProps: "clipPath,opacity",
+            scrollTrigger: {
+              trigger: frame,
+              start: "top 86%",
+              once: true,
+            },
+          },
+        );
+        if (img) {
+          gsap.fromTo(
+            img,
+            { scale: 1.12 },
+            {
+              scale: 1,
+              duration: 1.25,
+              ease: "power2.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: frame,
+                start: "top 86%",
+                once: true,
+              },
+            },
+          );
+        }
+      });
+
+      // 3. Continuous scrubbed scroll parallax on feature photographs
+      el.querySelectorAll(".ed-parallax-img").forEach((img) => {
+        gsap.fromTo(
+          img,
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: img.parentElement || img,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.1,
+            },
+          },
+        );
+      });
+
+      // 4. Hero frame scroll depth glide
+      const heroFloat = el.querySelector(".ed-hero-float");
+      const heroSec = el.querySelector(".ed-hero");
+      if (heroFloat && heroSec) {
+        gsap.to(heroFloat, {
+          y: -38,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroSec,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+      }
+
+      // 5. Scroll-scrubbed timeline progress fill in 7-step journey
+      const progressBar = el.querySelector(".ed-journey-progress-fill");
+      const journeyWrap = el.querySelector(".ed-horizon-section");
+      if (progressBar && journeyWrap) {
+        gsap.fromTo(
+          progressBar,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: journeyWrap,
+              start: "top 72%",
+              end: "bottom 75%",
+              scrub: 0.8,
+            },
+          },
+        );
+      }
+
+      // 6. Animated numerical counters on scroll
+      el.querySelectorAll(".ed-count").forEach((node) => {
+        const target = Number(node.getAttribute("data-target") || 0);
+        const suffix = node.getAttribute("data-suffix") || "";
+        if (!target) return;
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: target,
+          duration: 1.45,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: node,
+            start: "top 90%",
+            once: true,
+          },
+          onUpdate: () => {
+            const rounded = Math.round(counter.val);
+            node.textContent = `${rounded.toLocaleString("en-IN")}${suffix}`;
+          },
+        });
+      });
     }, el);
 
     const refreshTimer = window.setTimeout(() => {
       ScrollTrigger.refresh();
-    }, 120);
+    }, 150);
 
     return () => {
       window.clearTimeout(refreshTimer);
@@ -112,12 +228,12 @@ export function useEditorialReveal(containerRef, routeKey) {
 
 /**
  * Tilt3DCard
- * Perspective 3D luxury card with pointer-tracking metallic champagne sheen.
+ * Perspective 3D luxury card with silky rose-pearl specular sheen on pointer hover.
  */
 export function Tilt3DCard({
   children,
   className = "",
-  maxTilt = 7,
+  maxTilt = 6,
   onClick,
   style,
 }) {
@@ -166,13 +282,13 @@ export function Tilt3DCard({
 
 /**
  * CircularEmblem
- * Rotating luxury circular wordmark emblem inspired by European couture ateliers.
+ * Rotating luxury circular couture seal on soft blush-pearl glass.
  */
 export function CircularEmblem({
   text = "BROWLICIOUS • PMU CLINIC & ACADEMY • ",
-  size = 112,
+  size = 104,
   onClick,
-  ariaLabel = "Scroll to philosophy",
+  ariaLabel = "Scroll to explore",
 }) {
   return (
     <button
@@ -198,13 +314,13 @@ export function CircularEmblem({
           cy="70"
           r="66"
           fill="none"
-          stroke="rgba(237, 142, 174, 0.45)"
+          stroke="rgba(216, 86, 135, 0.38)"
           strokeWidth="1"
         />
         <text
-          fill="#fff5f9"
+          fill="#280d1e"
           fontSize="7.4"
-          fontWeight="600"
+          fontWeight="700"
           letterSpacing="2.2"
           fontFamily="Plus Jakarta Sans, sans-serif"
         >
@@ -214,7 +330,7 @@ export function CircularEmblem({
         </text>
       </svg>
       <span className="circular-emblem-center" aria-hidden="true">
-        Φ
+        ✦
       </span>
     </button>
   );
@@ -222,7 +338,7 @@ export function CircularEmblem({
 
 /**
  * ScrollProgressLine
- * Thin bronze-gold progress hairline across the top viewport edge.
+ * Hairline couture rose-gold progress bar along top edge.
  */
 export function ScrollProgressLine() {
   const barRef = useRef(null);
@@ -253,7 +369,7 @@ export function ScrollProgressLine() {
 
 /**
  * PolaroidDeck
- * Interactive fanned 3D Polaroid transformation deck with circular outline controls.
+ * Interactive fanned 3D Polaroid client stories deck.
  */
 export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -267,7 +383,6 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
 
   return (
     <div className="polaroid-showcase-grid">
-      {/* Left: Fanned 3D Polaroid Card Deck */}
       <div className="polaroid-stage" aria-live="polite">
         {stories.map((story, idx) => {
           const offset = (idx - activeIndex + total) % total;
@@ -310,10 +425,9 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
         })}
       </div>
 
-      {/* Right: Editorial Story Quote & Controls */}
       <div className="polaroid-editorial-panel">
-        <span className="ed-eyebrow ed-eyebrow-gold">
-          {lang === "ta" ? "வாடிக்கையாளர் அனுபவங்கள்" : "Client Transformations"}
+        <span className="ed-eyebrow ed-eyebrow-light">
+          {lang === "ta" ? "வாடிக்கையாளர் அனுபவங்கள்" : "Client Stories"}
         </span>
         <h3 className="polaroid-panel-title">
           {lang === "ta" ? (
@@ -322,7 +436,7 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
             </>
           ) : (
             <>
-              Real clients, <em>healed perfection.</em>
+              Real clients, <em>healed beauty.</em>
             </>
           )}
         </h3>
@@ -352,7 +466,7 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
               onClick={goPrev}
               aria-label="Previous client story"
             >
-              <ArrowLeft size={18} strokeWidth={1.5} />
+              <ArrowLeft size={18} strokeWidth={1.6} />
             </button>
             <button
               type="button"
@@ -360,7 +474,7 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
               onClick={goNext}
               aria-label="Next client story"
             >
-              <ArrowRight size={18} strokeWidth={1.5} />
+              <ArrowRight size={18} strokeWidth={1.6} />
             </button>
           </div>
 
@@ -374,7 +488,7 @@ export function PolaroidDeck({ stories, lang, onInspectService, onBook }) {
             </button>
             <button
               type="button"
-              className="ed-btn-gold"
+              className="ed-btn-rose"
               onClick={() => onBook(active.treatment)}
             >
               {lang === "ta" ? "முன்பதிவு செய்க" : "Book Similar Look"}

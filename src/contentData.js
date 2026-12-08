@@ -3,6 +3,11 @@ import aboutImg from "./assets/about.jpg";
 import academyImg from "./assets/academy-team.png";
 import browTreatmentImg from "./assets/brow-treatment.jpg";
 import browsImg from "./assets/brows-before-after.png";
+import editorialAcademyImg from "./assets/editorial-academy.jpg";
+import editorialBrowsImg from "./assets/editorial-brows.jpg";
+import editorialHeroImg from "./assets/editorial-hero.jpg";
+import editorialLipsImg from "./assets/editorial-lips.jpg";
+import editorialSanctuaryImg from "./assets/editorial-sanctuary.jpg";
 import founderImg from "./assets/founder.jpg";
 import galleryThreeImg from "./assets/gallery-3.jpeg";
 import galleryFourImg from "./assets/gallery-4.png";
@@ -43,6 +48,11 @@ export const ASSETS = {
   academyImg,
   browTreatmentImg,
   browsImg,
+  editorialAcademyImg,
+  editorialBrowsImg,
+  editorialHeroImg,
+  editorialLipsImg,
+  editorialSanctuaryImg,
   founderImg,
   galleryThreeImg,
   galleryFourImg,
@@ -83,7 +93,7 @@ export const INDIVIDUAL_SERVICES = {
     cta: "Book your brow consultation",
     seoTitle:
       "Microblading in Chennai | Natural Hair-Stroke Brows | Browlicious",
-    image: browsImg,
+    image: editorialBrowsImg,
     showBrowComparison: true,
   },
   "ombre-brows": {
@@ -107,7 +117,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1 / 5 (Mild Sensation)",
     cta: "Book your ombre brow consultation",
     seoTitle: "Ombre Powder Brows in Chennai | Browlicious",
-    image: browTreatmentImg,
+    image: aboutImg,
     showBrowComparison: true,
   },
   "combination-brows": {
@@ -130,7 +140,7 @@ export const INDIVIDUAL_SERVICES = {
     cta: "Book your combination brow consultation",
     seoTitle:
       "Combination Brows in Chennai | Microblading and Shading | Browlicious",
-    image: testimonialBrowsResultImg,
+    image: editorialHeroImg,
     showBrowComparison: true,
   },
   "lip-blush": {
@@ -152,7 +162,7 @@ export const INDIVIDUAL_SERVICES = {
     painLevel: "1.5 / 5 (Topical Anesthetic)",
     cta: "Book your lip blush consultation",
     seoTitle: "Lip Blush in Chennai | Permanent Lip Tint | Browlicious",
-    image: lipBlushImg,
+    image: editorialLipsImg,
   },
   "dark-lip-correction": {
     slug: "dark-lip-correction",
@@ -283,7 +293,7 @@ export const INDIVIDUAL_SERVICES = {
     cta: "Book a confidential paramedical consultation",
     seoTitle:
       "Paramedical Tattooing in Chennai | Skin Restoration | Browlicious",
-    image: aboutImg,
+    image: editorialSanctuaryImg,
   },
   "vitiligo-camouflage": {
     slug: "vitiligo-camouflage",
@@ -472,7 +482,7 @@ export const ACADEMY_COURSES = [
     target: "One-to-one practice and clinic mentorship for qualified artists.",
     curriculum:
       "One-to-one practice for qualified artists covering retention, speed, symmetry mapping, and client case review.",
-    image: academyImg,
+    image: editorialAcademyImg,
   },
 ];
 
