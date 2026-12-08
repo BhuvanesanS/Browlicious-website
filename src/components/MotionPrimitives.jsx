@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Sparkles, Star } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -156,9 +156,99 @@ export function LuxuryClickFeedback() {
 }
 
 /**
+ * HeroLiveStats
+ * Live accelerating ease-out counters on initial mount and whenever scrolling back to #home:
+ * - 0 -> 2 Chennai Hubs (Anna Nagar & Kelambakkam)
+ * - 0% -> 100% PMU Specialization
+ * - 0 -> 5,000+ Happy Clients
+ */
+export function HeroLiveStats({ lang }) {
+  const [hubs, setHubs] = useState(1);
+  const [spec, setSpec] = useState(18);
+  const [clients, setClients] = useState(800);
+  const rafRef = useRef(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      setHubs(2);
+      setSpec(100);
+      setClients(5000);
+      return undefined;
+    }
+
+    const runCountUp = () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      const start = performance.now();
+      const duration = 1500;
+
+      const step = (now) => {
+        const elapsed = now - start;
+        const p = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+
+        setHubs(p >= 0.42 ? 2 : 1);
+        setSpec(p >= 1 ? 100 : Math.max(12, Math.min(100, Math.round(12 + 88 * eased))));
+        setClients(
+          p >= 1
+            ? 5000
+            : Math.max(500, Math.min(5000, Math.round((500 + 4500 * eased) / 50) * 50)),
+        );
+
+        if (p < 1) {
+          rafRef.current = window.requestAnimationFrame(step);
+        }
+      };
+
+      setHubs(1);
+      setSpec(12);
+      setClients(500);
+      rafRef.current = window.requestAnimationFrame(step);
+    };
+
+    runCountUp();
+    const trig = ScrollTrigger.create({
+      trigger: "#home",
+      start: "top 65%",
+      onEnterBack: runCountUp,
+    });
+
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      trig.kill();
+    };
+  }, []);
+
+  return (
+    <div className="ed-hero-stats-inline" aria-label="Browlicious Key Metrics">
+      <div className="ed-hero-stat">
+        <strong>{hubs}</strong>
+        <span>
+          {lang === "ta"
+            ? "சென்னை கிளைகள் (அண்ணா நகர் & கேளம்பாக்கம்)"
+            : "Chennai Hubs (Anna Nagar & Kelambakkam)"}
+        </span>
+      </div>
+      <div className="ed-hero-stat">
+        <strong>{spec}%</strong>
+        <span>{lang === "ta" ? "PMU சிறப்பு நிபுணத்துவம்" : "PMU Specialization"}</span>
+      </div>
+      <div className="ed-hero-stat ed-hero-stat-desktop-only">
+        <strong>{clients.toLocaleString("en-IN")}+</strong>
+        <span>{lang === "ta" ? "மகிழ்ச்சியான வாடிக்கையாளர்கள்" : "Happy Clients"}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
  * FullscreenHeroBackdrop
- * Full-screen (100vw x 100svh) edge-to-edge changing images & HD looping video showcase
- * with smooth crossfades, slow Ken Burns motion, and interactive bottom cinema controls.
+ * Pinned Full-Screen (100vw x 100svh) changing images & HD video hero that
+ * dramatically zooms & morphs into a glowing rounded capsule pill inside
+ * editorial "PERMANENT BEAUTY & PRECISION CLINIC" typography on scroll!
  */
 export function FullscreenHeroBackdrop({
   slides,
@@ -166,9 +256,17 @@ export function FullscreenHeroBackdrop({
   paused,
   onSelect,
   onTogglePause,
+  onBook,
   lang,
   children,
 }) {
+  const stageRef = useRef(null);
+  const mediaBoxRef = useRef(null);
+  const scrimRef = useRef(null);
+  const heroInnerRef = useRef(null);
+  const controlsRef = useRef(null);
+  const targetLayerRef = useRef(null);
+  const slotRef = useRef(null);
   const videoRefs = useRef({});
   const total = slides.length;
   const activeSlide = slides[activeIndex] || slides[0];
@@ -187,110 +285,606 @@ export function FullscreenHeroBackdrop({
     });
   }, [activeIndex, paused, slides]);
 
+  // Pinned Scroll-Zoom Hero -> Glowing Capsule Pill Morph (Bug-free zero-clash timing!)
+  useEffect(() => {
+    const stage = stageRef.current;
+    const mediaBox = mediaBoxRef.current;
+    const slot = slotRef.current;
+    if (!stage || !mediaBox || !slot) return undefined;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
+
+    const ctx = gsap.context(() => {
+      // Smooth entrance lift for hero headline/CTAs on initial page load
+      if (heroInnerRef.current) {
+        gsap.fromTo(
+          heroInnerRef.current.children,
+          { y: 36, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            stagger: 0.1,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+        );
+      }
+
+      const getSlotMetrics = () => {
+        const stageRect = stage.getBoundingClientRect();
+        const slotRect = slot.getBoundingClientRect();
+        return {
+          x: slotRect.left - stageRect.left,
+          y: slotRect.top - stageRect.top,
+          width: Math.max(slotRect.width, 160),
+          height: Math.max(slotRect.height, 56),
+        };
+      };
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: stage,
+          start: "top top",
+          end: "+=145%",
+          pin: true,
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // Phase 1 (0 -> 0.28): Hero overlay text & bottom cinema bar smoothly float up and clear
+      if (heroInnerRef.current) {
+        tl.to(
+          heroInnerRef.current,
+          { y: -48, opacity: 0, ease: "power1.out", duration: 0.28 },
+          0,
+        );
+      }
+      if (controlsRef.current) {
+        tl.to(
+          controlsRef.current,
+          { y: 26, opacity: 0, ease: "power1.out", duration: 0.24 },
+          0,
+        );
+      }
+
+      // Phase 2 (0 -> 0.5): Directional scrim dissolves so the morphing capsule shines vividly
+      if (scrimRef.current) {
+        tl.to(
+          scrimRef.current,
+          { opacity: 0, ease: "none", duration: 0.5 },
+          0,
+        );
+      }
+
+      // Phase 3 (0 -> 1.0): Full-screen clinic/video zooms & morphs cleanly into the rounded pill slot!
+      tl.to(
+        mediaBox,
+        {
+          x: () => getSlotMetrics().x,
+          y: () => getSlotMetrics().y,
+          width: () => getSlotMetrics().width,
+          height: () => getSlotMetrics().height,
+          borderRadius: "999px",
+          boxShadow: "0 20px 54px rgba(184, 20, 88, 0.34), 0 0 0 3px rgba(255, 255, 255, 0.9)",
+          ease: "power2.inOut",
+          duration: 1.0,
+        },
+        0,
+      );
+
+      // Phase 4 (0.48 -> 0.90): Fade target typography in cleanly WITHOUT shifting/scaling slotRef's layout rect!
+      if (targetLayerRef.current) {
+        tl.fromTo(
+          targetLayerRef.current,
+          { opacity: 0 },
+          { opacity: 1, ease: "power2.out", duration: 0.42 },
+          0.48,
+        );
+      }
+    }, stage);
+
+    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 220);
+    return () => {
+      window.clearTimeout(refreshId);
+      ctx.revert();
+    };
+  }, []);
+
   return (
-    <section className="ed-hero-fullscreen" aria-label="Browlicious Showcase">
-      {/* Edge-to-edge full-screen changing images & HD video layer */}
-      <div className="hero-fs-media-layer">
-        {slides.map((slide, i) => {
-          const isActive = i === activeIndex;
-          return (
-            <div
-              key={slide.id}
-              className={`hero-fs-slide ${isActive ? "is-active" : ""}`}
-              aria-hidden={!isActive}
-            >
-              {slide.type === "video" ? (
-                <video
-                  ref={(el) => {
-                    videoRefs.current[slide.id] = el;
-                  }}
-                  src={slide.videoSrc}
-                  poster={slide.poster}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  aria-label="Browlicious Studio HD Film"
-                >
-                  <source src={slide.videoSrc} type="video/mp4" />
-                </video>
-              ) : (
-                <img
-                  src={slide.image}
-                  alt={slide.title || ""}
-                  className="hero-fs-slide-img"
-                  style={{
-                    "--pos-desktop": slide.objectPosition || "center center",
-                    "--pos-mobile": slide.mobilePosition || slide.objectPosition || "center center",
-                  }}
+    <div id="home" className="hero-morph-root">
+      <section
+        ref={stageRef}
+        className="ed-hero-fullscreen hero-morph-stage"
+        aria-label="Browlicious Showcase"
+      >
+        {/* Editorial Destination Stage Revealed As Full-Screen Photo/Video Morphs Into Glowing Pill */}
+        <div ref={targetLayerRef} className="hero-morph-target-layer">
+          <div className="ed-shell hero-morph-target-inner">
+            <span className="hero-morph-eyebrow">
+              {lang === "ta"
+                ? "சென்னை · அண்ணா நகர் & கேளம்பாக்கம்"
+                : "ANNA NAGAR & KELAMBAKKAM · CHENNAI"}
+            </span>
+            <h2 className="hero-morph-display">
+              <span className="hero-morph-row">
+                {lang === "ta" ? "நிரந்தர அழகு" : "PERMANENT"}
+                <em>{lang === "ta" ? " & கலை" : " BEAUTY"}</em>
+              </span>
+              <span className="hero-morph-row hero-morph-row-slot">
+                <span>{lang === "ta" ? "மருத்துவ" : "AND"}</span>
+                <span
+                  ref={slotRef}
+                  className="hero-morph-target-slot"
+                  aria-hidden="true"
                 />
-              )}
+                <span>{lang === "ta" ? "துல்லியம்" : "PRECISION"}</span>
+              </span>
+              <span className="hero-morph-row hero-morph-row-sub">
+                {lang === "ta" ? "PMU கிளினிக் & அகாடமி" : "CLINIC & ACADEMY"}
+              </span>
+            </h2>
+            <p className="hero-morph-caption">
+              {lang === "ta"
+                ? "100% பர்மனென்ட் மேக்கப் மட்டும் · EU நிறமிகள் · 5,000+ மகிழ்ச்சியான வாடிக்கையாளர்கள்"
+                : "100% Dedicated to Permanent Makeup · EU-Certified Pigments · 5,000+ Natural Healed Results"}
+            </p>
+            {onBook && (
+              <button
+                type="button"
+                className="ed-btn-rose ed-btn-sm"
+                onClick={() => onBook("Free Consultation")}
+              >
+                {lang === "ta" ? "இலவச ஆலோசனை முன்பதிவு" : "Book Free Consultation"}
+                <ArrowUpRight size={14} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Morphing Full-Screen -> Capsule Pill Media Box (Changing Photos + HD Video) */}
+        <div ref={mediaBoxRef} className="hero-fs-media-layer hero-morph-media-box">
+          {slides.map((slide, i) => {
+            const isActive = i === activeIndex;
+            return (
+              <div
+                key={slide.id}
+                className={`hero-fs-slide ${isActive ? "is-active" : ""}`}
+                aria-hidden={!isActive}
+              >
+                {slide.type === "video" ? (
+                  <video
+                    ref={(el) => {
+                      videoRefs.current[slide.id] = el;
+                    }}
+                    src={slide.videoSrc}
+                    poster={slide.poster}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    aria-label="Browlicious Studio HD Film"
+                  >
+                    <source src={slide.videoSrc} type="video/mp4" />
+                  </video>
+                ) : (
+                  <img
+                    src={slide.image}
+                    alt={slide.title || ""}
+                    className="hero-fs-slide-img"
+                    style={{
+                      "--pos-desktop": slide.objectPosition || "center center",
+                      "--pos-mobile": slide.mobilePosition || slide.objectPosition || "center center",
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })}
+
+          {/* Logo-tinted directional scrim inside media box so it clears cleanly during morph */}
+          <div ref={scrimRef} className="hero-fs-scrim" aria-hidden="true" />
+        </div>
+
+        {/* Main Hero Copy, Live Counters & CTAs */}
+        <div ref={heroInnerRef} className="ed-shell hero-fs-inner">
+          {children}
+        </div>
+
+        {/* Interactive Bottom Cinema Slide Switcher (Images + HD Video) */}
+        <div ref={controlsRef} className="hero-fs-controls-wrap">
+          <div className="ed-shell hero-fs-controls-bar">
+            <div className="hero-fs-now-playing">
+              <button
+                type="button"
+                className="hero-fs-play-btn"
+                onClick={onTogglePause}
+                aria-label={paused ? "Resume hero showcase" : "Pause hero showcase"}
+              >
+                {paused ? <Play size={13} /> : <Pause size={13} />}
+              </button>
+              <div className="hero-fs-now-text">
+                <span className="hero-fs-counter">
+                  {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                  {activeSlide?.type === "video" ? " · HD FILM" : ""}
+                </span>
+                <strong>
+                  {lang === "ta" && activeSlide?.titleTa
+                    ? activeSlide.titleTa
+                    : activeSlide?.title}
+                </strong>
+              </div>
             </div>
-          );
-        })}
+
+            <div
+              className="hero-fs-slide-tabs"
+              role="tablist"
+              aria-label="Full-screen hero slides"
+            >
+              {slides.map((slide, i) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === activeIndex}
+                  className={`hero-fs-tab ${i === activeIndex ? "is-active" : ""} ${
+                    paused ? "is-paused" : ""
+                  }`}
+                  onClick={() => onSelect(i)}
+                >
+                  <span className="hero-fs-tab-label">
+                    {String(i + 1).padStart(2, "0")}{" "}
+                    {lang === "ta" && slide.labelTa ? slide.labelTa : slide.label}
+                  </span>
+                  <span className="hero-fs-tab-track">
+                    <span className="hero-fs-tab-fill" />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * PinnedJourneyStage
+ * Cinema 3-column pinned journey stage on Desktop (30% Left Photo | 40% Center Stepper | 30% Right Photo)
+ * that scrubs smoothly through all stages as you scroll, with seamless card stepper on mobile.
+ */
+export function PinnedJourneyStage({ steps, eyebrow, title, onBook, onAftercare, lang }) {
+  const wrapRef = useRef(null);
+  const fillRef = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const total = steps.length;
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof window === "undefined") return undefined;
+
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px)", () => {
+      const trig = ScrollTrigger.create({
+        trigger: el,
+        start: "top top",
+        end: `+=${Math.max(total - 1, 1) * 72}%`,
+        pin: true,
+        scrub: 0.55,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          if (fillRef.current) {
+            gsap.set(fillRef.current, { scaleX: self.progress });
+          }
+          const next = Math.min(Math.round(self.progress * (total - 1)), total - 1);
+          setActiveIdx((prev) => (prev === next ? prev : next));
+        },
+      });
+      return () => trig.kill();
+    });
+
+    return () => mm.revert();
+  }, [total]);
+
+  const handleSelectStep = (idx) => {
+    setActiveIdx(idx);
+    if (fillRef.current) {
+      gsap.to(fillRef.current, {
+        scaleX: total > 1 ? idx / (total - 1) : 1,
+        duration: 0.45,
+        ease: "power2.out",
+      });
+    }
+  };
+
+  return (
+    <section ref={wrapRef} className="ed-pinned-journey" aria-label="Browlicious Client Journey">
+      {/* Left Full-Height Edge-Masked Visual Column */}
+      <div className="pj-side-col pj-side-left" aria-hidden="true">
+        {steps.map((step, i) => (
+          <div key={`left-${step.step}`} className={`pj-photo-slide ${i === activeIdx ? "is-active" : ""}`}>
+            <img src={step.leftImg} alt="" loading="lazy" />
+          </div>
+        ))}
+        <div className="pj-edge-mask pj-edge-mask-left" />
       </div>
 
-      {/* Logo-tinted luxury directional scrim for crisp white typography */}
-      <div className="hero-fs-scrim" aria-hidden="true" />
+      {/* Center Editorial Stepper & Living Story Column */}
+      <div className="pj-center-col">
+        <div className="pj-center-top">
+          <span className="ed-eyebrow" style={{ justifyContent: "center" }}>
+            {eyebrow}
+          </span>
+          <h2 className="ed-section-title" style={{ textAlign: "center", marginBottom: "18px" }}>
+            {title}
+          </h2>
 
-      {/* Main Hero Copy, CTAs & Stats */}
-      <div className="ed-shell hero-fs-inner">{children}</div>
-
-      {/* Interactive Bottom Cinema Slide Switcher (Images + HD Video) */}
-      <div className="hero-fs-controls-wrap">
-        <div className="ed-shell hero-fs-controls-bar">
-          <div className="hero-fs-now-playing">
-            <button
-              type="button"
-              className="hero-fs-play-btn"
-              onClick={onTogglePause}
-              aria-label={paused ? "Resume hero showcase" : "Pause hero showcase"}
-            >
-              {paused ? <Play size={13} /> : <Pause size={13} />}
-            </button>
-            <div className="hero-fs-now-text">
-              <span className="hero-fs-counter">
-                {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-                {activeSlide?.type === "video" ? " · HD FILM" : ""}
-              </span>
-              <strong>
-                {lang === "ta" && activeSlide?.titleTa
-                  ? activeSlide.titleTa
-                  : activeSlide?.title}
-              </strong>
+          {/* Interactive Stepper Track + Numbered Orbs */}
+          <div className="pj-stepper-wrap">
+            <div className="pj-track-bg">
+              <div ref={fillRef} className="pj-track-fill" />
+            </div>
+            <div className="pj-nodes" role="tablist" aria-label="Journey steps">
+              {steps.map((step, i) => (
+                <button
+                  key={step.step}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === activeIdx}
+                  className={`pj-node ${i === activeIdx ? "is-active" : ""} ${
+                    i < activeIdx ? "is-done" : ""
+                  }`}
+                  onClick={() => handleSelectStep(i)}
+                >
+                  {step.step}
+                </button>
+              ))}
             </div>
           </div>
+        </div>
 
-          <div
-            className="hero-fs-slide-tabs"
-            role="tablist"
-            aria-label="Full-screen hero slides"
-          >
-            {slides.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={i === activeIndex}
-                className={`hero-fs-tab ${i === activeIndex ? "is-active" : ""} ${
-                  paused ? "is-paused" : ""
-                }`}
-                onClick={() => onSelect(i)}
+        {/* Creamy Stacked Story Cards (Zero unmount flash, zero blank frames on rapid scroll!) */}
+        <div className="pj-story-stage" aria-live="polite">
+          {steps.map((step, i) => {
+            const isActive = i === activeIdx;
+            return (
+              <div
+                key={step.step}
+                className={`pj-story-card ${isActive ? "is-active" : ""}`}
+                aria-hidden={!isActive}
               >
-                <span className="hero-fs-tab-label">
-                  {String(i + 1).padStart(2, "0")}{" "}
-                  {lang === "ta" && slide.labelTa ? slide.labelTa : slide.label}
-                </span>
-                <span className="hero-fs-tab-track">
-                  <span className="hero-fs-tab-fill" />
-                </span>
-              </button>
-            ))}
+                <span className="pj-big-num">{step.step}</span>
+                <span className="pj-stage-pill">{step.tag}</span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+                <div className="pj-mobile-preview-pair">
+                  <img src={step.leftImg} alt={step.title} loading="lazy" />
+                  <img src={step.rightImg} alt={step.title} loading="lazy" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="ed-action-inline" style={{ justifyContent: "center" }}>
+          <button
+            type="button"
+            className="ed-btn-rose ed-btn-sm"
+            onClick={() => onBook("Free Consultation")}
+          >
+            {lang === "ta" ? "இலவச ஆலோசனை முன்பதிவு" : "Start Step 01 · Free Consult"}
+            <ArrowUpRight size={14} />
+          </button>
+          <button
+            type="button"
+            className="ed-btn-outline-plum ed-btn-sm"
+            onClick={onAftercare}
+          >
+            {lang === "ta" ? "முழு பராமரிப்பு வழிகாட்டி" : "Full Aftercare & FAQ"}
+          </button>
+        </div>
+      </div>
+
+      {/* Right Full-Height Edge-Masked Visual Column */}
+      <div className="pj-side-col pj-side-right" aria-hidden="true">
+        {steps.map((step, i) => (
+          <div key={`right-${step.step}`} className={`pj-photo-slide ${i === activeIdx ? "is-active" : ""}`}>
+            <img src={step.rightImg} alt="" loading="lazy" />
           </div>
+        ))}
+        <div className="pj-edge-mask pj-edge-mask-right" />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * CreamyResultsTimeline
+ * Ultra-creamy scroll-scrubbed vertical healing & transformation timeline
+ * with glowing rose spine, elastic back.out milestone badges, and alternating card glides.
+ */
+export function CreamyResultsTimeline({ milestones, eyebrow, title, lead }) {
+  const rootRef = useRef(null);
+  const spineRef = useRef(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
+
+    const ctx = gsap.context(() => {
+      if (spineRef.current) {
+        gsap.fromTo(
+          spineRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root.querySelector(".creamy-tl-list"),
+              start: "top 72%",
+              end: "bottom 68%",
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+
+      root.querySelectorAll(".creamy-tl-row").forEach((row, idx) => {
+        const card = row.querySelector(".creamy-tl-card");
+        const orb = row.querySelector(".creamy-tl-orb");
+        const fromX = idx % 2 === 0 ? -52 : 52;
+
+        if (card) {
+          gsap.fromTo(
+            card,
+            { x: fromX, opacity: 0, scale: 0.96 },
+            {
+              x: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 0.82,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: row,
+                start: "top 84%",
+                toggleActions: "play none none reverse",
+              },
+            },
+          );
+        }
+        if (orb) {
+          gsap.fromTo(
+            orb,
+            { scale: 0.45, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.72,
+              ease: "back.out(1.9)",
+              scrollTrigger: {
+                trigger: row,
+                start: "top 82%",
+                toggleActions: "play none none reverse",
+              },
+            },
+          );
+        }
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={rootRef} className="creamy-tl-section">
+      <div className="ed-shell">
+        <div className="creamy-tl-header ed-reveal">
+          <span className="ed-eyebrow">{eyebrow}</span>
+          <h2 className="ed-section-title">{title}</h2>
+          <p className="ed-lead" style={{ marginInline: "auto" }}>
+            {lead}
+          </p>
+        </div>
+
+        <div className="creamy-tl-list">
+          <div className="creamy-tl-spine-bg" aria-hidden="true">
+            <div ref={spineRef} className="creamy-tl-spine-fill" />
+          </div>
+
+          {milestones.map((item, idx) => (
+            <div
+              key={item.step}
+              className={`creamy-tl-row ${idx % 2 === 0 ? "is-left" : "is-right"}`}
+            >
+              <div className="creamy-tl-orb" aria-hidden="true">
+                {item.step}
+              </div>
+              <div className="creamy-tl-card">
+                <div className="creamy-tl-shimmer" aria-hidden="true" />
+                <div className="creamy-tl-thumb">
+                  <img src={item.image} alt={item.title} loading="lazy" />
+                  <span className="creamy-tl-phase-pill">{item.phase}</span>
+                </div>
+                <div className="creamy-tl-copy">
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * CreamyReviewsBand
+ * Silky glassmorphic client review cards with continuous diagonal pearl shimmer,
+ * sequential staggered star pop, and creamy floating card lift.
+ */
+export function CreamyReviewsBand({ stories, lang, onBook }) {
+  return (
+    <div className="creamy-reviews-section">
+      <div className="creamy-reviews-grid">
+        {stories.map((story) => (
+          <article key={`rev-${story.id}`} className="creamy-review-card ed-scroll-card">
+            <div className="creamy-card-shine" aria-hidden="true" />
+            <div className="creamy-review-head">
+              <div className="creamy-avatar-ring">
+                <img src={story.image} alt={story.client} loading="lazy" />
+              </div>
+              <div>
+                <strong>{story.client}</strong>
+                <span>{story.location}</span>
+              </div>
+              <span className="creamy-healed-badge">{story.healedTime}</span>
+            </div>
+
+            <div className="creamy-stars" aria-label="5 out of 5 stars">
+              {[0, 1, 2, 3, 4].map((sIdx) => (
+                <Star
+                  key={sIdx}
+                  size={14}
+                  fill="#df1b6c"
+                  color="#df1b6c"
+                  className="creamy-star-icon"
+                  style={{ "--star-i": sIdx }}
+                />
+              ))}
+            </div>
+
+            <p className="creamy-review-quote">
+              “{lang === "ta" ? story.quoteTa : story.quoteEn}”
+            </p>
+
+            <div className="creamy-review-foot">
+              <span>{story.treatment}</span>
+              <button
+                type="button"
+                className="creamy-review-cta"
+                onClick={() => onBook(story.treatment)}
+              >
+                {lang === "ta" ? "முன்பதிவு ↗" : "Book Look ↗"}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -412,59 +1006,26 @@ export function useEditorialReveal(containerRef, routeKey) {
     if (prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      // 1. Modern Hero Scroll-Zoom, Parallax & Soft Bottom-Radius Morph
-      const heroStage = el.querySelector(".ed-hero-fullscreen");
-      const heroMedia = el.querySelector(".hero-fs-media-layer");
-      const heroInner = el.querySelector(".hero-fs-inner");
-      if (heroStage && heroMedia) {
+      // 1. Elastic Pop-In for Promo Orbital Seal (back.out creamy spring!)
+      el.querySelectorAll(".reserve-orbit-btn").forEach((seal) => {
         gsap.fromTo(
-          heroMedia,
-          { scale: 1, yPercent: 0 },
+          seal,
+          { scale: 0.78, rotate: -10, opacity: 0 },
           {
-            scale: 1.12,
-            yPercent: 7,
-            ease: "none",
+            scale: 1,
+            rotate: 0,
+            opacity: 1,
+            duration: 1.05,
+            ease: "back.out(1.5)",
+            clearProps: "transform,opacity",
             scrollTrigger: {
-              trigger: heroStage,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.75,
+              trigger: seal,
+              start: "top 88%",
+              once: true,
             },
           },
         );
-        gsap.fromTo(
-          heroStage,
-          { borderBottomLeftRadius: "0px", borderBottomRightRadius: "0px" },
-          {
-            borderBottomLeftRadius: "32px",
-            borderBottomRightRadius: "32px",
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroStage,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.6,
-            },
-          },
-        );
-      }
-      if (heroStage && heroInner) {
-        gsap.fromTo(
-          heroInner,
-          { y: 0, opacity: 1 },
-          {
-            y: -48,
-            opacity: 0.12,
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroStage,
-              start: "top top",
-              end: "75% top",
-              scrub: 0.65,
-            },
-          },
-        );
-      }
+      });
 
       // 2. Scroll-Scrubbed Kinetic Typography Velocity Ribbon
       const kineticBand = el.querySelector(".ed-kinetic-scroll-band");

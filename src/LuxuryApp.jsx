@@ -40,8 +40,12 @@ import {
 import { BeautySilkScene } from "./components/BeautySilkScene";
 import {
   BeforeAfterCompare,
+  CreamyResultsTimeline,
+  CreamyReviewsBand,
   FullscreenHeroBackdrop,
+  HeroLiveStats,
   LuxuryClickFeedback,
+  PinnedJourneyStage,
   PolaroidDeck,
   ReserveOrbitBadge,
   ScrollProgressLine,
@@ -1531,7 +1535,7 @@ function HomePage({
   return (
     <>
       {/* ====================================================================
-          SECTION 1: FULL-SCREEN (100VW x 100SVH) CHANGING IMAGES & HD VIDEO HERO
+          SECTION 1: PINNED FULL-SCREEN HERO -> CAPSULE ZOOM MORPH + LIVE COUNTERS
           ==================================================================== */}
       <FullscreenHeroBackdrop
         slides={heroSlides}
@@ -1539,13 +1543,14 @@ function HomePage({
         paused={heroPaused}
         onSelect={(idx) => setHeroSlideIdx(idx)}
         onTogglePause={() => setHeroPaused((p) => !p)}
+        onBook={onBook}
         lang={lang}
       >
         <div className="hero-fs-copy">
           <div className="ed-hero-badge">
             <span className="ed-hero-cta-desktop">{t.hero.tag}</span>
             <span className="ed-hero-cta-mobile">
-              {lang === "ta" ? "அண்ணா நகர் · சென்னை" : "ANNA NAGAR · CHENNAI"}
+              {lang === "ta" ? "அண்ணா நகர் & கேளம்பாக்கம்" : "ANNA NAGAR & KELAMBAKKAM"}
             </span>
           </div>
 
@@ -1581,20 +1586,8 @@ function HomePage({
             </button>
           </div>
 
-          <div className="ed-hero-stats-inline">
-            <div className="ed-hero-stat">
-              <strong>5,000+</strong>
-              <span>{lang === "ta" ? "வாடிக்கையாளர்கள்" : "Happy Clients"}</span>
-            </div>
-            <div className="ed-hero-stat">
-              <strong>100%</strong>
-              <span>{lang === "ta" ? "ஸ்டெரைல் பாதுகாப்பு" : "PMU Specialization"}</span>
-            </div>
-            <div className="ed-hero-stat">
-              <strong>500+</strong>
-              <span>{lang === "ta" ? "பயிற்சி கலைஞர்கள்" : "Artists Certified"}</span>
-            </div>
-          </div>
+          {/* Rapid Accelerating Live Counters (0->2 Hubs, 0->100% PMU Specialization, 0->5,000+ Clients) */}
+          <HeroLiveStats lang={lang} />
         </div>
       </FullscreenHeroBackdrop>
 
@@ -2090,57 +2083,57 @@ function HomePage({
       </section>
 
       {/* ====================================================================
-          SECTION 6: SCROLL-CHOREOGRAPHED 7-STEP PMU JOURNEY
+          SECTION 6: CINEMA PINNED 3-COLUMN SPLIT JOURNEY STAGE
           ==================================================================== */}
-      <section className="ed-horizon-section">
-        <div className="ed-shell">
-          <div className="ed-reveal" style={{ maxWidth: "700px" }}>
-            <span className="ed-eyebrow">{t.homeJourney.eyebrow}</span>
-            <h2 className="ed-section-title">{t.homeJourney.title}</h2>
-            <p className="ed-lead">{t.homeJourney.desc}</p>
-          </div>
-
-          <div className="ed-journey-progress-track" aria-hidden="true">
-            <div className="ed-journey-progress-fill" />
-          </div>
-
-          <div className="ed-horizon-grid">
-            {CLIENT_JOURNEY_STEPS.map((step) => (
-              <Tilt3DCard key={step.step} className="ed-journey-card ed-scroll-card" maxTilt={4}>
-                <span className="ed-journey-num">{step.step}</span>
-                <div>
-                  <h4>{step.title}</h4>
-                  <p>{step.desc}</p>
-                </div>
-              </Tilt3DCard>
-            ))}
-
-            <div className="ed-journey-card ed-journey-cta-card ed-scroll-card">
-              <span className="ed-journey-num" style={{ color: "#ffb0cf" }}>
-                ✦
-              </span>
-              <div>
-                <h4>
-                  {lang === "ta" ? "முழு பராமரிப்பு & கேள்விகள்" : "Aftercare & FAQ Guide"}
-                </h4>
-                <p>
-                  {lang === "ta"
-                    ? "சிகிச்சைக்குப் பிறகு 7-10 நாட்கள் பராமரிப்பு மற்றும் முழு FAQ வழிகாட்டி."
-                    : "Explore day-by-day healing rules, suitability checks, and full clinic FAQ."}
-                </p>
-                <button
-                  type="button"
-                  className="ed-btn-glass ed-btn-sm"
-                  onClick={() => navigate("/aftercare")}
-                >
-                  {lang === "ta" ? "வழிகாட்டியைக் காண்க" : "Read Aftercare"}
-                  <ArrowRight size={13} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PinnedJourneyStage
+        eyebrow={t.homeJourney.eyebrow}
+        title={t.homeJourney.title}
+        lang={lang}
+        onBook={onBook}
+        onAftercare={() => navigate("/aftercare")}
+        steps={[
+          {
+            step: "01",
+            tag: lang === "ta" ? "இலவச ஆலோசனை" : "Private Consultation",
+            title: CLIENT_JOURNEY_STEPS[0].title,
+            desc: CLIENT_JOURNEY_STEPS[0].desc,
+            leftImg: ASSETS.refReceptionHeroImg,
+            rightImg: ASSETS.refClinicInteriorImg,
+          },
+          {
+            step: "02",
+            tag: lang === "ta" ? "தனிப்பயன் அளவீடு" : "Golden-Ratio Mapping",
+            title: CLIENT_JOURNEY_STEPS[1].title,
+            desc: CLIENT_JOURNEY_STEPS[1].desc,
+            leftImg: ASSETS.refAboutArtistImg,
+            rightImg: ASSETS.editorialProductsImg,
+          },
+          {
+            step: "03",
+            tag: lang === "ta" ? "பாதுகாப்பு & தயாரிப்பு" : "Patch Test & Numbing",
+            title: `${CLIENT_JOURNEY_STEPS[2].title} & Safety`,
+            desc: CLIENT_JOURNEY_STEPS[2].desc,
+            leftImg: ASSETS.refClinicInteriorImg,
+            rightImg: ASSETS.refTreatmentBannerImg,
+          },
+          {
+            step: "04",
+            tag: lang === "ta" ? "மருத்துவ PMU சிகிச்சை" : "Precision Artistry",
+            title: CLIENT_JOURNEY_STEPS[3].title,
+            desc: CLIENT_JOURNEY_STEPS[3].desc,
+            leftImg: ASSETS.refMicrobladingHeroImg,
+            rightImg: ASSETS.refPromoBannerImg,
+          },
+          {
+            step: "05",
+            tag: lang === "ta" ? "குணமடைதல் & டச்-அப்" : "Healing & 6–8 Week Perfecting",
+            title: `${CLIENT_JOURNEY_STEPS[5].title} & Care`,
+            desc: `${CLIENT_JOURNEY_STEPS[4].desc} ${CLIENT_JOURNEY_STEPS[5].desc}`,
+            leftImg: ASSETS.testimonialBrowsResultImg,
+            rightImg: ASSETS.refLipBlushingImg,
+          },
+        ]}
+      />
 
       {/* ====================================================================
           SECTION 7: CINEMA PROMO BANNER WITH ROTATING DASHED-ORBIT SEAL
@@ -2271,6 +2264,12 @@ function HomePage({
                   onBook={(treatment) => onBook(treatment)}
                 />
               </div>
+
+              <CreamyReviewsBand
+                stories={TRANSFORMATION_STORIES.slice(0, 3)}
+                lang={lang}
+                onBook={(treatment) => onBook(treatment)}
+              />
             </div>
           </div>
         </div>
@@ -3571,9 +3570,90 @@ function TestimonialsPage({
               onInspectService={(slug) => navigate(`/services/${slug}`)}
               onBook={(treatment) => onBook(treatment)}
             />
+
+            <CreamyReviewsBand
+              stories={TRANSFORMATION_STORIES}
+              lang={lang}
+              onBook={(treatment) => onBook(treatment)}
+            />
           </div>
         </div>
       </section>
+
+      {/* Creamy Scroll-Scrubbed Alternating Healed-Results Timeline */}
+      <CreamyResultsTimeline
+        eyebrow={lang === "ta" ? "குணமடையும் அழகுப் பயணம்" : "The Healed-Result Curve"}
+        title={
+          lang === "ta" ? (
+            <>
+              முதல் நாளிலிருந்து <em>இயற்கை முழுமை</em> வரை.
+            </>
+          ) : (
+            <>
+              From Day One to <em>effortless healed beauty.</em>
+            </>
+          )
+        }
+        lead={
+          lang === "ta"
+            ? "ஒவ்வொரு வாரமும் உங்கள் புருவம் மற்றும் உதட்டின் நிறம் எவ்வளவு மென்மையாக, இயல்பாக குணமடைகிறது என்பதைப் பாருங்கள்."
+            : "Every transformation is engineered for the healed result — not just the fresh clinic photo. Follow the serene progression from custom mapping to lasting softness."
+        }
+        milestones={[
+          {
+            step: "01",
+            phase: lang === "ta" ? "நாள் 01 · அளவீடு" : "Day 01 · Golden-Ratio Design",
+            title:
+              lang === "ta"
+                ? "முக அமைப்பு வரைபடம் & ஒப்புதல்"
+                : "Custom Facial Mapping & Pigment Match",
+            desc:
+              lang === "ta"
+                ? "கோல்டன் ரேஷியோ அளவீடு மூலம் உங்கள் முக எலும்பு அமைப்பிற்கு ஏற்ற வடிவத்தை வரைந்து, உங்கள் முழு ஒப்புதலுக்குப் பிறகே தொடங்குகிறோம்."
+                : "Your brow arch or lip symmetry is measured to your bone structure and undertone — nothing begins until you love the pencil preview.",
+            image: ASSETS.refAboutArtistImg,
+          },
+          {
+            step: "02",
+            phase: lang === "ta" ? "நாள் 01 · சிகிச்சை" : "Day 01 · Gentle Artistry",
+            title:
+              lang === "ta"
+                ? "வலியில்லா மருத்துவ PMU சிகிச்சை"
+                : "Comfort-First Precision Implantation",
+            desc:
+              lang === "ta"
+                ? "மருத்துவ தர numbing கிரீம் மற்றும் EU-சான்றளிக்கப்பட்ட நிறமிகளுடன், நுட்பமான இயற்கை இழைகள் உருவாக்கப்படுகின்றன."
+                : "Topical medical numbing and sealed single-use cartridges ensure a calm, serene 2-hour session inside our private Anna Nagar suite.",
+            image: ASSETS.refMicrobladingHeroImg,
+          },
+          {
+            step: "03",
+            phase: lang === "ta" ? "நாட்கள் 04–10" : "Days 04–10 · Soft Settlement",
+            title:
+              lang === "ta"
+                ? "மென்மையான செதில்கள் & நிறம் மென்மையாதல்"
+                : "30–40% Natural Softening Phase",
+            desc:
+              lang === "ta"
+                ? "முதல் சில நாட்களில் சற்று அடர்த்தியாகத் தெரிந்த நிறம், மென்மையாக 30–40% குறைந்து உங்கள் இயற்கை தோலுடன் ஒன்றாக மாறும்."
+                : "Initial richness gently flakes and softens by 30–40%, transitioning from fresh definition into a whisper-soft, makeup-free tint.",
+            image: ASSETS.refLipBlushingImg,
+          },
+          {
+            step: "04",
+            phase: lang === "ta" ? "வாரங்கள் 06–08" : "Weeks 06–08 · Included Touch-Up",
+            title:
+              lang === "ta"
+                ? "முழுமைப்படுத்தும் டச்-அப் அமர்வு"
+                : "Included Perfecting Session",
+            desc:
+              lang === "ta"
+                ? "உங்கள் தோல் நிறமியை எவ்வாறு ஏற்றுக்கொண்டது என்பதைப் பரிசோதித்து, நுட்பமான நிறைவுகளைச் செய்து முழுமையாக்குகிறோம்."
+                : "We evaluate healed pigment retention and refine any tiny strokes or tone nuances — locking in balanced symmetry for 18 to 36 months.",
+            image: ASSETS.testimonialBrowsResultImg,
+          },
+        ]}
+      />
     </div>
   );
 }
