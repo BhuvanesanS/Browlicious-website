@@ -198,11 +198,11 @@ export function CircularEmblem({
           cy="70"
           r="66"
           fill="none"
-          stroke="rgba(201, 163, 116, 0.35)"
+          stroke="rgba(237, 142, 174, 0.45)"
           strokeWidth="1"
         />
         <text
-          fill="#f2f1f0"
+          fill="#fff5f9"
           fontSize="7.4"
           fontWeight="600"
           letterSpacing="2.2"

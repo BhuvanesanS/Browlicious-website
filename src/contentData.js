@@ -404,80 +404,74 @@ export const BROW_COMPARISON_TABLE = [
 export const ACADEMY_COURSES = [
   {
     slug: "foundation-brows",
-    name: "Foundation Brows Mastery",
+    name: "Foundation Brows",
     covers: "Microblading, ombre, combination brows",
-    duration: "5 Days · Live Models",
-    level: "Beginner Friendly",
+    duration: "5 Days",
+    level: "Beginner",
     investment: "Enquire for Batch Fee",
-    target:
-      "Aspiring PMU artists, makeup artists, and beauty professionals seeking mastery over golden-ratio hair-stroke & powder brow design.",
+    target: "Microblading, ombre, combination brows — designed for beginners.",
     curriculum:
-      "Golden-ratio brow mapping, skin anatomy, colour theory, microblading strokes, digital ombre shading, sterile setup, and supervised live human model practice.",
+      "Microblading, ombre, combination brows, brow mapping, pigment colour theory, clinical hygiene, and live model practice.",
     image: browTreatmentImg,
   },
   {
     slug: "lips-and-eyeliner",
-    name: "Lips & Eyeliner Artistry",
+    name: "Lips and Eyeliner",
     covers: "Lip blush, dark lip correction, eyeliner, cheek blush",
-    duration: "4 Days · Live Models",
-    level: "Beginner / Intermediate",
+    duration: "4 Days",
+    level: "Beginner/intermediate",
     investment: "Enquire for Batch Fee",
-    target:
-      "Artists ready to expand into high-demand Indian undertone lip neutralization, blush tinting, and crisp lash-line enhancement.",
+    target: "Lip blush, dark lip correction, eyeliner, and cheek blush artistry.",
     curriculum:
-      "Melanin-rich dark lip neutralization protocols, pastel lip blush layering, ophthalmic safety for classic/lash-line eyeliner, and cheek blush diffusion.",
+      "Lip blush, dark lip correction, permanent eyeliner, cheek blush, undertone neutralization, and supervised model work.",
     image: lipBlushImg,
   },
   {
     slug: "smp-masterclass",
     name: "SMP Masterclass",
     covers: "Male and female scalp micropigmentation",
-    duration: "3 Days · Hands-On",
-    level: "All Levels",
+    duration: "3 Days",
+    level: "All levels",
     investment: "Enquire for Batch Fee",
-    target:
-      "Aestheticians, clinic practitioners, and PMU artists building a high-ticket hairline & density restoration practice.",
+    target: "Male and female scalp micropigmentation training for all levels.",
     curriculum:
-      "Natural hairline architecture, Norwood-scale density layering, female diffuse partline camouflage, scar blending, and needle depth calibration.",
+      "Male and female scalp micropigmentation, hairline design, crown density, scar blending, and needle calibration.",
     image: pmuServiceImg,
   },
   {
     slug: "paramedical-tattooing",
     name: "Paramedical Tattooing",
     covers: "Scars, stretch marks, vitiligo, areola reconstruction",
-    duration: "4 Days · Clinical",
+    duration: "4 Days",
     level: "Advanced",
     investment: "Enquire for Batch Fee",
-    target:
-      "Experienced PMU specialists and clinical nurses looking to offer life-changing medical skin restoration.",
+    target: "Scars, stretch marks, vitiligo, and areola reconstruction.",
     curriculum:
-      "Custom skin-tone pigment blending, stable vitiligo & stretch mark camouflage, surgical scar softening, and 3D post-mastectomy areola shading.",
+      "Scars, stretch marks, vitiligo camouflage, 3D areola reconstruction, custom skin-tone mixing, and clinical clearance.",
     image: aboutImg,
   },
   {
     slug: "corrective-colour-theory",
-    name: "Corrective & Colour Theory",
+    name: "Corrective and Colour Theory",
     covers: "Fixing old work, colour correction & neutralization",
-    duration: "2 Days · Intensive",
+    duration: "2 Days",
     level: "Advanced",
     investment: "Enquire for Batch Fee",
-    target:
-      "Practising artists who want complete mastery over neutralizing grey, blue, red, or botched legacy permanent makeup.",
+    target: "Fixing old work, colour correction and neutralization for advanced artists.",
     curriculum:
-      "Pigment chemistry, Fitzpatrick undertone diagnostics, colour-wheel neutralization formulas, saline lightening strategy, and realistic client assessment.",
+      "Fixing old PMU work, colour correction, neutralization chemistry, Fitzpatrick undertone diagnostics, and lightening.",
     image: testimonialBrowsResultImg,
   },
   {
     slug: "mentorship-refresher",
-    name: "1-on-1 Mentorship & Refresher",
+    name: "Mentorship and Refresher",
     covers: "One-to-one practice for qualified artists",
-    duration: "Flexible (1–2 Days)",
-    level: "Qualified Artists",
+    duration: "Flexible (1-2 Days)",
+    level: "Qualified artists",
     investment: "Custom Private Plan",
-    target:
-      "Certified artists wanting side-by-side troubleshooting with Master Durga on retention, speed, mapping symmetry, or clinic branding.",
+    target: "One-to-one practice and clinic mentorship for qualified artists.",
     curriculum:
-      "Bespoke live-model audit, hand pressure & machine angle correction, photography & portfolio styling, and Chennai luxury clinic positioning.",
+      "One-to-one practice for qualified artists covering retention, speed, symmetry mapping, and client case review.",
     image: academyImg,
   },
 ];

@@ -68,59 +68,69 @@ export function GoldenRatioScene({ variant = "hero", className = "" }) {
       return m;
     };
 
-    // Studio Lighting (warm champagne key + alabaster rim + deep bronze fill)
-    const ambient = new THREE.HemisphereLight(0xf6ead7, 0x1a130e, 0.9);
+    // Studio Lighting (soft rose-blush key + luminous pink rim + deep plum fill)
+    const ambient = new THREE.HemisphereLight(0xffe6f0, 0x280d1e, 1.0);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffeed6, 3.2);
+    const keyLight = new THREE.DirectionalLight(0xfff0f6, 3.2);
     keyLight.position.set(5, 6, 7);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xd9b382, 4.5, 24);
+    const rimLight = new THREE.PointLight(0xed8eae, 5.0, 24);
     rimLight.position.set(-5.5, 3.2, 4.5);
     scene.add(rimLight);
 
-    const underLight = new THREE.PointLight(0x8d6338, 3.0, 20);
+    const underLight = new THREE.PointLight(0xd85687, 3.4, 22);
     underLight.position.set(3.5, -4.5, 3.0);
     scene.add(underLight);
 
-    // Sculptural Metallic Materials
+    // Sculptural Metallic Materials (Signature Browlicious Rose-Pink, Dusty Pink & Logo Gold)
     const brushedGoldMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xc9a374,
-        metalness: 0.92,
+        color: 0xed8eae,
+        metalness: 0.88,
         roughness: 0.22,
-        emissive: 0x2a1b0d,
-        emissiveIntensity: 0.28,
+        emissive: 0x4a142d,
+        emissiveIntensity: 0.34,
       }),
     );
 
     const warmBronzeMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xa37c51,
-        metalness: 0.88,
-        roughness: 0.28,
-        emissive: 0x1d1208,
-        emissiveIntensity: 0.22,
+        color: 0xd85687,
+        metalness: 0.86,
+        roughness: 0.26,
+        emissive: 0x3b0f24,
+        emissiveIntensity: 0.3,
       }),
     );
 
     const hairlineGoldMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xebd3ad,
-        metalness: 0.95,
-        roughness: 0.15,
-        emissive: 0x3b2611,
-        emissiveIntensity: 0.35,
+        color: 0xf7d0df,
+        metalness: 0.92,
+        roughness: 0.16,
+        emissive: 0x5c1d3a,
+        emissiveIntensity: 0.38,
+      }),
+    );
+
+    const sparkleGoldMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0xe6c367,
+        metalness: 0.94,
+        roughness: 0.18,
+        emissive: 0x453109,
+        emissiveIntensity: 0.36,
       }),
     );
 
     const wireCoreMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0xdab98d,
+        color: 0xf2a9c4,
         wireframe: true,
         transparent: true,
-        opacity: 0.28,
+        opacity: 0.32,
       }),
     );
 
@@ -196,15 +206,15 @@ export function GoldenRatioScene({ variant = "hero", className = "" }) {
 
     const coreSolid = new THREE.Mesh(
       trackGeo(new THREE.OctahedronGeometry(0.24, 0)),
-      brushedGoldMat,
+      sparkleGoldMat,
     );
     assembly.add(coreSolid);
 
-    // Orbital calibration beads along outer & mid rings (caliper measurement markers)
-    const beadGeo = trackGeo(new THREE.SphereGeometry(0.048, 20, 20));
+    // Orbital calibration beads along outer ring (subtle gold sparkle accents matching logo)
+    const beadGeo = trackGeo(new THREE.SphereGeometry(0.052, 20, 20));
     const beadAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
     beadAngles.forEach((angle) => {
-      const bead = new THREE.Mesh(beadGeo, hairlineGoldMat);
+      const bead = new THREE.Mesh(beadGeo, sparkleGoldMat);
       bead.position.set(
         Math.cos(angle) * outerRadius,
         Math.sin(angle) * outerRadius,
@@ -215,16 +225,16 @@ export function GoldenRatioScene({ variant = "hero", className = "" }) {
 
     scene.add(assembly);
 
-    // Soft radial sprite texture for champagne light-dust particles
+    // Soft radial sprite texture for blush-pink & rose-pearl stardust particles
     const spriteCanvas = document.createElement("canvas");
     spriteCanvas.width = 64;
     spriteCanvas.height = 64;
     const ctx = spriteCanvas.getContext("2d");
     if (ctx) {
       const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grad.addColorStop(0, "rgba(235, 203, 152, 0.92)");
-      grad.addColorStop(0.35, "rgba(190, 148, 96, 0.45)");
-      grad.addColorStop(1, "rgba(163, 124, 81, 0)");
+      grad.addColorStop(0, "rgba(255, 224, 236, 0.95)");
+      grad.addColorStop(0.35, "rgba(237, 142, 174, 0.52)");
+      grad.addColorStop(1, "rgba(216, 86, 135, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 64, 64);
     }
